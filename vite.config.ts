@@ -25,5 +25,16 @@ function expressPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [expressPlugin(), react(), tailwindcss()],
+  server: {
+    // Binds to all network interfaces so teammates, WSL2, Docker, and LAN can connect
+    host: process.env.HOST ?? '0.0.0.0',
+    port: Number(process.env.VITE_PORT || process.env.PORT) || 5173,
+    strictPort: false,
+    cors: true,
+  },
+  preview: {
+    host: process.env.HOST ?? '0.0.0.0',
+    port: Number(process.env.VITE_PORT || process.env.PORT) || 5173,
+  },
 })
 

@@ -63,9 +63,10 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
 })
 
 // Standalone execution if launched directly
-const PORT = process.env.PORT || 3001
+const PORT = Number(process.env.PORT) || 3001
+const HOST = process.env.HOST || '0.0.0.0'
 if (process.env.STANDALONE === 'true') {
-  app.listen(PORT, () => {
-    console.log(`[PR•FLUX AI API] listening securely on http://localhost:${PORT}`)
+  app.listen(PORT, HOST, () => {
+    console.log(`[PR•FLUX AI API] listening securely on http://${HOST}:${PORT}`)
   })
 }
