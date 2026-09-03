@@ -1,0 +1,596 @@
+@import 'tailwindcss';
+
+:root {
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Default Palette: Dreamy Mauve */
+  --theme-primary: #522B5B;
+  --theme-accent: #854F6C;
+  --theme-bg-tint: #FBE4D8;
+  --theme-page-bg: #FBE4D8;
+  --theme-card-bg: #ffffff;
+  --theme-border: #DFB6B2;
+  --theme-text-primary: #190019;
+  --theme-text-secondary: #522B5B;
+  --theme-dark: #190019;
+  --theme-soft: #DFB6B2;
+  --theme-ring: #854F6C;
+}
+
+/* ============================================================= */
+/* EXACT Palettes Grounded in User Images                        */
+/* ============================================================= */
+
+/* 1. Dreamy Mauve (Default — Image 1: #190019, #2B124C, #522B5B, #854F6C, #DFB6B2, #FBE4D8) */
+[data-theme="dreamy_mauve"],
+[data-theme="dreamy-mauve"],
+[data-theme="dreamy"],
+[data-theme="mauve"] {
+  --theme-primary: #522B5B;
+  --theme-accent: #854F6C;
+  --theme-bg-tint: #FBE4D8;
+  --theme-page-bg: #FBE4D8;
+  --theme-card-bg: #ffffff;
+  --theme-border: #DFB6B2;
+  --theme-text-primary: #190019;
+  --theme-text-secondary: #522B5B;
+  --theme-dark: #190019;
+  --theme-soft: #DFB6B2;
+  --theme-ring: #854F6C;
+}
+
+/* 2. Forest Sage (Image 4: #0F2A1D, #375534, #6B9071, #AEC3B0, #E3EED4) */
+[data-theme="forest_sage"],
+[data-theme="forest-sage"],
+[data-theme="sage"],
+[data-theme="forest"] {
+  --theme-primary: #375534;
+  --theme-accent: #6B9071;
+  --theme-bg-tint: #E3EED4;
+  --theme-page-bg: #E3EED4;
+  --theme-card-bg: #ffffff;
+  --theme-border: #AEC3B0;
+  --theme-text-primary: #0F2A1D;
+  --theme-text-secondary: #375534;
+  --theme-dark: #0F2A1D;
+  --theme-soft: #AEC3B0;
+  --theme-ring: #6B9071;
+}
+
+/* 3. Royal Purple (Image 2: #49225B, #6E3482, #A56ABD, #E7DBEF, #F5EBFA) */
+[data-theme="royal_purple"],
+[data-theme="royal-purple"],
+[data-theme="purple"] {
+  --theme-primary: #6E3482;
+  --theme-accent: #A56ABD;
+  --theme-bg-tint: #F5EBFA;
+  --theme-page-bg: #F5EBFA;
+  --theme-card-bg: #ffffff;
+  --theme-border: #E7DBEF;
+  --theme-text-primary: #49225B;
+  --theme-text-secondary: #6E3482;
+  --theme-dark: #49225B;
+  --theme-soft: #E7DBEF;
+  --theme-ring: #A56ABD;
+}
+
+/* 4. Deep Ocean (Image 3: #021024, #052659, #5483B3, #7DA0CA, #C1E8FF) */
+[data-theme="deep_ocean"],
+[data-theme="deep-ocean"],
+[data-theme="ocean"] {
+  --theme-primary: #052659;
+  --theme-accent: #5483B3;
+  --theme-bg-tint: #C1E8FF;
+  --theme-page-bg: #C1E8FF;
+  --theme-card-bg: #ffffff;
+  --theme-border: #7DA0CA;
+  --theme-text-primary: #021024;
+  --theme-text-secondary: #052659;
+  --theme-dark: #021024;
+  --theme-soft: #7DA0CA;
+  --theme-ring: #5483B3;
+}
+
+/* 5. Azure Sky (Image 5: #AED5F5, #367ADF, #4FACE5, #394988, #353A4C) */
+[data-theme="azure_sky"],
+[data-theme="azure-sky"],
+[data-theme="azure"] {
+  --theme-primary: #367ADF;
+  --theme-accent: #4FACE5;
+  --theme-bg-tint: #AED5F5;
+  --theme-page-bg: #AED5F5;
+  --theme-card-bg: #ffffff;
+  --theme-border: #7EBDF0;
+  --theme-text-primary: #353A4C;
+  --theme-text-secondary: #367ADF;
+  --theme-dark: #353A4C;
+  --theme-soft: #AED5F5;
+  --theme-ring: #4FACE5;
+}
+
+/* 6. Midnight Dark — Full Dark Mode */
+[data-theme="midnight_dark"],
+[data-theme="midnight-dark"],
+[data-theme="midnight"],
+.dark-theme-mode {
+  color-scheme: dark;
+  --theme-primary: #7F77DD;
+  --theme-accent: #9F99EC;
+  --theme-bg-tint: #242238;
+  --theme-page-bg: #121212;
+  --theme-card-bg: #1a1a1a;
+  --theme-border: #333333;
+  --theme-text-primary: #f0f0f0;
+  --theme-text-secondary: #a0a0a0;
+  --theme-dark: #0d0d0d;
+  --theme-soft: #333333;
+  --theme-ring: #7F77DD;
+}
+
+/* ============================================================= */
+/* Immersive App-Wide Background & Surface Coloring              */
+/* ============================================================= */
+
+html {
+  background-color: var(--theme-page-bg) !important;
+  color: var(--theme-text-primary);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: var(--theme-page-bg) !important;
+  color: var(--theme-text-primary);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Light Theme Surface & Border Tinting */
+[data-theme]:not([data-theme="midnight_dark"]):not([data-theme="midnight-dark"]):not(.dark-theme-mode) aside {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(16px) !important;
+  border-color: var(--theme-border) !important;
+}
+
+[data-theme]:not([data-theme="midnight_dark"]):not([data-theme="midnight-dark"]):not(.dark-theme-mode) header {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(16px) !important;
+  border-color: var(--theme-border) !important;
+}
+
+[data-theme]:not([data-theme="midnight_dark"]):not([data-theme="midnight-dark"]):not(.dark-theme-mode) .border-slate-200,
+[data-theme]:not([data-theme="midnight_dark"]):not([data-theme="midnight-dark"]):not(.dark-theme-mode) .border-slate-100 {
+  border-color: var(--theme-border) !important;
+}
+
+/* Cards retain crisp white contrast with theme-tinted borders & shadows */
+[data-theme]:not([data-theme="midnight_dark"]):not([data-theme="midnight-dark"]):not(.dark-theme-mode) .bg-white {
+  border-color: var(--theme-border) !important;
+  box-shadow: 0 4px 20px -2px color-mix(in srgb, var(--theme-primary) 14%, transparent) !important;
+}
+
+/* Inner panels, search inputs, stat boxes, tags use the light tint */
+[data-theme]:not([data-theme="midnight_dark"]):not([data-theme="midnight-dark"]):not(.dark-theme-mode) .bg-slate-50 {
+  background-color: color-mix(in srgb, var(--theme-bg-tint) 45%, #ffffff 55%) !important;
+  border-color: var(--theme-border) !important;
+}
+
+[data-theme]:not([data-theme="midnight_dark"]):not([data-theme="midnight-dark"]):not(.dark-theme-mode) .bg-slate-100 {
+  background-color: color-mix(in srgb, var(--theme-bg-tint) 65%, #ffffff 35%) !important;
+  border-color: var(--theme-border) !important;
+}
+
+/* ============================================================= */
+/* Universal Button & Gradient Recoloring                        */
+/* ============================================================= */
+
+/* Primary Action Buttons & Progress Bars */
+.bg-gradient-to-r.from-indigo-600,
+.bg-gradient-to-r.from-indigo-500,
+.bg-gradient-to-br.from-indigo-600,
+.bg-gradient-to-r.from-violet-500,
+.bg-gradient-to-r.from-violet-600,
+[class*="from-indigo-600"][class*="to-violet-600"],
+[class*="from-indigo-500"][class*="to-violet-500"] {
+  background-image: linear-gradient(135deg, var(--theme-primary), var(--theme-accent)) !important;
+}
+
+/* Dark AI Coaching / Hero Banners */
+[class*="from-slate-900"][class*="via-indigo-900"],
+[class*="from-indigo-900"],
+[class*="via-indigo-900"] {
+  background-image: linear-gradient(135deg, var(--theme-dark), var(--theme-primary)) !important;
+}
+
+/* Light Card Gradients */
+[class*="from-indigo-50"][class*="to-violet-50"],
+[class*="from-slate-50"][class*="to-indigo-50"] {
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--theme-bg-tint) 60%, white 40%), color-mix(in srgb, var(--theme-bg-tint) 25%, white 75%)) !important;
+}
+
+/* Buttons with bg-indigo-600, bg-indigo-500, etc. */
+.bg-indigo-600,
+.bg-indigo-700,
+.bg-indigo-500,
+.bg-violet-600,
+.bg-violet-700,
+.bg-violet-500 {
+  background-color: var(--theme-primary) !important;
+  color: #ffffff !important;
+}
+
+.hover\:bg-indigo-700:hover,
+.hover\:bg-indigo-600:hover,
+.hover\:bg-indigo-500:hover,
+.hover\:bg-violet-700:hover,
+.hover\:bg-violet-600:hover {
+  filter: brightness(0.92) !important;
+}
+
+/* Badges & Tags */
+.bg-indigo-50,
+.bg-indigo-100,
+.bg-violet-50,
+.bg-violet-100,
+[class*="bg-indigo-50"] {
+  background-color: color-mix(in srgb, var(--theme-bg-tint) 85%, white 15%) !important;
+  color: var(--theme-primary) !important;
+  border-color: var(--theme-border) !important;
+}
+
+/* Text Colors */
+.text-indigo-600,
+.text-indigo-700,
+.text-indigo-800,
+.text-violet-600,
+.text-violet-700 {
+  color: var(--theme-primary) !important;
+}
+
+.text-indigo-950,
+.text-indigo-900 {
+  color: var(--theme-dark) !important;
+}
+
+.text-indigo-200,
+.text-indigo-100 {
+  color: var(--theme-bg-tint) !important;
+}
+
+/* Borders & Rings */
+.border-indigo-600,
+.border-indigo-500,
+.border-indigo-400,
+.border-violet-600,
+.border-violet-500 {
+  border-color: var(--theme-primary) !important;
+}
+
+.border-indigo-300,
+.border-indigo-200,
+.border-indigo-100,
+.border-violet-300,
+.border-violet-200,
+.border-violet-100 {
+  border-color: var(--theme-border) !important;
+}
+
+.ring-indigo-500,
+.ring-indigo-400,
+.focus\:ring-indigo-500:focus,
+.focus\:ring-indigo-400:focus {
+  --tw-ring-color: var(--theme-accent) !important;
+}
+
+.focus-within\:border-indigo-400:focus-within,
+.focus\:border-indigo-400:focus,
+.focus\:border-indigo-600:focus {
+  border-color: var(--theme-primary) !important;
+}
+
+[class*="shadow-indigo"] {
+  --tw-shadow-color: color-mix(in srgb, var(--theme-primary) 25%, transparent) !important;
+}
+
+/* ============================================================= */
+/* Midnight Dark Surface & Typography Overrides                  */
+/* ============================================================= */
+
+[data-theme="midnight_dark"] .bg-white,
+[data-theme="midnight-dark"] .bg-white,
+.dark-theme-mode .bg-white {
+  background-color: var(--theme-card-bg) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+[data-theme="midnight_dark"] .bg-slate-50,
+[data-theme="midnight-dark"] .bg-slate-50,
+.dark-theme-mode .bg-slate-50 {
+  background-color: #161616 !important;
+  border-color: var(--theme-border) !important;
+}
+
+[data-theme="midnight_dark"] .bg-slate-100,
+[data-theme="midnight-dark"] .bg-slate-100,
+.dark-theme-mode .bg-slate-100 {
+  background-color: #202020 !important;
+  border-color: var(--theme-border) !important;
+}
+
+[data-theme="midnight_dark"] .border-slate-200,
+[data-theme="midnight_dark"] .border-slate-100,
+[data-theme="midnight-dark"] .border-slate-200,
+[data-theme="midnight-dark"] .border-slate-100,
+.dark-theme-mode .border-slate-200,
+.dark-theme-mode .border-slate-100 {
+  border-color: var(--theme-border) !important;
+}
+
+[data-theme="midnight_dark"] .text-slate-900,
+[data-theme="midnight-dark"] .text-slate-900,
+.dark-theme-mode .text-slate-900 {
+  color: var(--theme-text-primary) !important;
+}
+
+[data-theme="midnight_dark"] .text-slate-800,
+[data-theme="midnight_dark"] .text-slate-700,
+[data-theme="midnight-dark"] .text-slate-800,
+[data-theme="midnight-dark"] .text-slate-700,
+.dark-theme-mode .text-slate-800,
+.dark-theme-mode .text-slate-700 {
+  color: #e2e8f0 !important;
+}
+
+[data-theme="midnight_dark"] .text-slate-600,
+[data-theme="midnight_dark"] .text-slate-500,
+[data-theme="midnight_dark"] .text-slate-400,
+[data-theme="midnight-dark"] .text-slate-600,
+[data-theme="midnight-dark"] .text-slate-500,
+[data-theme="midnight-dark"] .text-slate-400,
+.dark-theme-mode .text-slate-600,
+.dark-theme-mode .text-slate-500,
+.dark-theme-mode .text-slate-400 {
+  color: var(--theme-text-secondary) !important;
+}
+
+[data-theme="midnight_dark"] aside,
+[data-theme="midnight-dark"] aside,
+.dark-theme-mode aside {
+  background-color: #141414 !important;
+  border-color: var(--theme-border) !important;
+}
+
+[data-theme="midnight_dark"] header,
+[data-theme="midnight-dark"] header,
+.dark-theme-mode header {
+  background-color: rgba(20, 20, 20, 0.95) !important;
+  border-color: var(--theme-border) !important;
+}
+
+[data-theme="midnight_dark"] input,
+[data-theme="midnight_dark"] textarea,
+[data-theme="midnight_dark"] select,
+[data-theme="midnight-dark"] input,
+[data-theme="midnight-dark"] textarea,
+[data-theme="midnight-dark"] select,
+.dark-theme-mode input,
+.dark-theme-mode textarea,
+.dark-theme-mode select {
+  background-color: #181818 !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--theme-page-bg, #e2e8f0);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--theme-border, #cbd5e1);
+  border-radius: 9999px;
+}
+
+/* ============================================================= */
+/* Professional High-Performance Animations & Micro-Interactions */
+/* ============================================================= */
+
+/* 1. Silk Smooth Theme Palette Transition */
+:root,
+body,
+aside,
+header,
+main,
+[data-theme],
+.theme-smooth-transition {
+  transition: background-color 260ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 260ms cubic-bezier(0.16, 1, 0.3, 1),
+              color 200ms ease;
+}
+
+/* 2. Page & Route Transition */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform;
+}
+
+/* 3. Staggered Component & Card Entrance */
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-card-enter {
+  animation: cardEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+.delay-50  { animation-delay: 50ms; }
+.delay-100 { animation-delay: 100ms; }
+.delay-150 { animation-delay: 150ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-250 { animation-delay: 250ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-350 { animation-delay: 350ms; }
+.delay-400 { animation-delay: 400ms; }
+
+/* 4. Study Buddy Gentle Idle Floating */
+@keyframes buddyFloat {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-3.5px) scale(1.02);
+  }
+}
+
+.animate-buddy-float {
+  animation: buddyFloat 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* 5. Spring Pop for Checkmarks, Badges & Celebration */
+@keyframes popSpring {
+  0% {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-pop-spring {
+  animation: popSpring 250ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* 6. Subtle Error Shake */
+@keyframes shakeGentle {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+.animate-shake-gentle {
+  animation: shakeGentle 280ms ease-in-out;
+}
+
+/* 7. Skeleton Shimmer for AI Generation States */
+@keyframes shimmerWave {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(241, 245, 249, 0.8) 25%,
+    rgba(226, 232, 240, 0.95) 37%,
+    rgba(241, 245, 249, 0.8) 63%
+  );
+  background-size: 200% 100%;
+  animation: shimmerWave 1.5s ease-in-out infinite;
+}
+
+.dark-theme-mode .skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(36, 34, 56, 0.8) 25%,
+    rgba(55, 55, 65, 0.95) 37%,
+    rgba(36, 34, 56, 0.8) 63%
+  );
+  background-size: 200% 100%;
+  animation: shimmerWave 1.5s ease-in-out infinite;
+}
+
+/* 8. Pulse Glow for AI Active States */
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(133, 79, 108, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(133, 79, 108, 0);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* 9. Interactive Button Micro-interactions */
+.btn-interactive {
+  transition: transform 120ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.btn-interactive:hover {
+  transform: translateY(-1px);
+}
+
+.btn-interactive:active {
+  transform: scale(0.97);
+}
+
+/* 10. Respect OS Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
