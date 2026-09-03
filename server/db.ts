@@ -3601,6 +3601,17 @@ export const dbService = {
   },
 }
 
+// Auto-seed initial curricula on fresh clone or new workspace if subjects table is empty
+try {
+  const row = db.prepare(`SELECT COUNT(*) as count FROM subjects WHERE user_id = 'aarav-mehta'`).get() as { count: number } | undefined
+  if (!row || row.count === 0) {
+    dbService.seedCurriculumForUser('aarav-mehta')
+    console.log('🌱 [PR•FLUX DB] Auto-seeded default university curriculum for user "aarav-mehta".')
+  }
+} catch (seedErr) {
+  console.warn('[PR•FLUX DB] Auto-seed check notice:', seedErr)
+}
+
 export interface UserSettingsRecord {
   user_id: string
   ai_personality: 'professional' | 'friendly' | 'genz'

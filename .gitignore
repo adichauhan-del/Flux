@@ -38,11 +38,20 @@ firebase-adminsdk*.json
 !package-lock.json
 !tsconfig*.json
 
-# Local SQLite databases, storage, and uploads
-data/*.db*
+# Local SQLite databases and runtime files (Exclude binary DBs, but preserve folder structure)
+data/*.db
+data/*.db-shm
+data/*.db-wal
 data/*.sqlite*
-uploads/
-*.local
+data/uploads/*
+uploads/*
+!data/.gitkeep
+!data/uploads/.gitkeep
+!uploads/.gitkeep
+!**/.gitkeep
+
+# Local env overrides
+.env*.local
 
 # Editor and OS files
 .vscode/*
