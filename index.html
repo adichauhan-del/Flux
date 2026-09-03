@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PR•FLUX — AI Learning Hub</title>
+    <script>
+      (function() {
+        try {
+          var saved = localStorage.getItem('prflux_theme_palette') || 'dreamy_mauve';
+          var clean = saved.trim().toLowerCase().replace(/-/g, '_');
+
+          if (clean === 'midnight' || clean === 'midnight_dark') clean = 'midnight_dark';
+          else if (clean === 'forest_sage' || clean === 'sage') clean = 'forest_sage';
+          else if (clean === 'royal_purple' || clean === 'purple') clean = 'royal_purple';
+          else if (clean === 'deep_ocean') clean = 'deep_ocean';
+          else if (clean === 'azure_sky' || clean === 'azure') clean = 'azure_sky';
+          else if (clean === 'berry_rose' || clean === 'rose' || clean === 'berry') clean = 'berry_rose';
+          else if (clean === 'dreamy_mauve' || clean === 'mauve' || clean === 'dreamy') clean = 'dreamy_mauve';
+          else clean = 'dreamy_mauve'; // Fallback for old removed palettes (indigo, ocean, sunset, forest, lavender)
+
+          var palettes = {
+            'dreamy_mauve': { p: '#522B5B', a: '#854F6C', t: '#FBE4D8', page: '#FBE4D8', card: '#ffffff', border: '#DFB6B2', tx1: '#190019', tx2: '#522B5B', darkCol: '#190019', soft: '#DFB6B2', isDark: false },
+            'forest_sage': { p: '#375534', a: '#6B9071', t: '#E3EED4', page: '#E3EED4', card: '#ffffff', border: '#AEC3B0', tx1: '#0F2A1D', tx2: '#375534', darkCol: '#0F2A1D', soft: '#AEC3B0', isDark: false },
+            'royal_purple': { p: '#6E3482', a: '#A56ABD', t: '#F5EBFA', page: '#F5EBFA', card: '#ffffff', border: '#E7DBEF', tx1: '#49225B', tx2: '#6E3482', darkCol: '#49225B', soft: '#E7DBEF', isDark: false },
+            'deep_ocean': { p: '#052659', a: '#5483B3', t: '#C1E8FF', page: '#C1E8FF', card: '#ffffff', border: '#7DA0CA', tx1: '#021024', tx2: '#052659', darkCol: '#021024', soft: '#7DA0CA', isDark: false },
+            'azure_sky': { p: '#367ADF', a: '#4FACE5', t: '#AED5F5', page: '#AED5F5', card: '#ffffff', border: '#7EBDF0', tx1: '#353A4C', tx2: '#367ADF', darkCol: '#353A4C', soft: '#AED5F5', isDark: false },
+            'midnight_dark': { p: '#7F77DD', a: '#9F99EC', t: '#242238', page: '#121212', card: '#1a1a1a', border: '#333333', tx1: '#f0f0f0', tx2: '#a0a0a0', darkCol: '#0d0d0d', soft: '#333333', isDark: true }
+          };
+
+          var c = palettes[clean] || palettes['dreamy_mauve'];
+          var root = document.documentElement;
+          root.setAttribute('data-theme', clean);
+          root.style.setProperty('--theme-primary', c.p);
+          root.style.setProperty('--theme-accent', c.a);
+          root.style.setProperty('--theme-bg-tint', c.t);
+          root.style.setProperty('--theme-page-bg', c.page);
+          root.style.setProperty('--theme-card-bg', c.card);
+          root.style.setProperty('--theme-border', c.border);
+          root.style.setProperty('--theme-text-primary', c.tx1);
+          root.style.setProperty('--theme-text-secondary', c.tx2);
+          root.style.setProperty('--theme-dark', c.darkCol);
+          root.style.setProperty('--theme-soft', c.soft);
+          root.style.setProperty('--theme-ring', c.a);
+
+          if (c.isDark) {
+            root.classList.add('dark-theme-mode');
+          } else {
+            root.classList.remove('dark-theme-mode');
+          }
+        } catch(e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
