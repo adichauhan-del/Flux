@@ -13,6 +13,7 @@ dist
 dist-ssr
 coverage
 .turbo
+*.exe
 
 # Environment variables and secrets (Strict: never commit any live keys or .env files)
 .env
@@ -63,4 +64,6 @@ uploads/*
 *.njsproj
 *.sln
 *.sw?
+scratch/*.txt
+*.code-workspace
 

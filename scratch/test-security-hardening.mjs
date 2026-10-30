@@ -1,5 +1,5 @@
 async function runSecurityAuditTests() {
-  console.log('=== STARTING PR•FLUX COMPREHENSIVE SECURITY AUDIT & HARDENING TEST ===\n');
+  console.log('=== STARTING FLUX COMPREHENSIVE SECURITY AUDIT & HARDENING TEST ===\n');
 
   const baseUrl = 'http://localhost:5173';
   const defaultHeaders = {

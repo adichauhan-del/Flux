@@ -40,6 +40,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { motion, AnimatePresence, type Variants } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import { Live3DCanvas } from './components/auth/Live3DCanvas'
 import { cn } from './lib/utils'
@@ -90,6 +91,10 @@ import {
   type ToastItem,
 } from './components/reusable'
 import { SubjectFilesManager } from './components/subjects/SubjectFilesManager'
+import { CollegeSuitePage } from './components/college/CollegeSuitePage'
+import { StudyPlannerPage } from './components/planner/StudyPlannerPage'
+import { RevisionHubPage } from './components/revision/RevisionHubPage'
+import { CodingTutorPage } from './components/coding/CodingTutorPage'
 
 // -------------------------------------------------------------
 // Root App Entry with AuthProvider
@@ -129,6 +134,10 @@ export function App() {
             <Route path="/quiz/note-practice" element={<NotePracticeQuizPage />} />
             <Route path="/quiz/:id" element={<McqAssessmentExecutionPage />} />
             <Route path="/flashcards" element={<FlashcardsPage addToast={addToast} />} />
+            <Route path="/planner" element={<StudyPlannerPage addToast={addToast} />} />
+            <Route path="/revision" element={<RevisionHubPage addToast={addToast} />} />
+            <Route path="/college" element={<CollegeSuitePage addToast={addToast} />} />
+            <Route path="/coding" element={<CodingTutorPage addToast={addToast} />} />
             <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/weaknesses" element={<WeaknessesPage />} />
             <Route path="/profile" element={<ProfilePage />} />
@@ -151,10 +160,18 @@ function ProtectedLayout() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-10 w-10 animate-spin rounded-full border-3 border-indigo-600 border-t-transparent" />
-          <div className="text-sm font-semibold text-slate-600">Connecting to student workspace...</div>
+      <div
+        className="flex min-h-screen items-center justify-center bg-mesh-glow"
+        style={{ backgroundColor: 'var(--theme-page-bg)', color: 'var(--theme-text-primary)' }}
+      >
+        <div className="flex flex-col items-center gap-4">
+          <div className="relative flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-purple-600 text-white shadow-2xl shadow-indigo-500/30 animate-pulse">
+            <FluxLogo size={32} glow />
+            <div className="absolute -inset-2 rounded-3xl border-2 border-indigo-400/30 animate-ping opacity-60" />
+          </div>
+          <div className="text-sm font-bold tracking-tight text-slate-800 dark:text-slate-100">
+            Connecting to student workspace...
+          </div>
         </div>
       </div>
     )
@@ -166,15 +183,24 @@ function ProtectedLayout() {
 
   return (
     <div
-      className="min-h-screen transition-colors duration-260"
+      className="min-h-screen transition-colors duration-260 bg-mesh-glow"
       style={{ backgroundColor: 'var(--theme-page-bg)', color: 'var(--theme-text-primary)' }}
     >
       <div className="mx-auto flex max-w-[1680px]">
         <Sidebar />
-        <div className="min-h-screen flex-1">
-          <div key={location.pathname} className="animate-page-enter min-h-full">
-            <Outlet />
-          </div>
+        <div className="min-h-screen flex-1 overflow-x-hidden">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              className="min-h-full"
+            >
+              <Outlet />
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
       <StudyBuddyFloating />
@@ -249,7 +275,7 @@ function LoginPage({ addToast }: { addToast: (title: string, desc: string, type?
       if (password !== confirmPassword) throw new Error('Passwords do not match. Please re-enter.')
 
       await signUpWithEmail(name, email, password)
-      addToast('Account Created', `Welcome to PR•FLUX, ${name}!`, 'success')
+      addToast('Account Created', `Welcome to FLUX, ${name}!`, 'success')
       navigate('/dashboard')
     } catch (err: any) {
       setAuthError(err.message || 'Failed to create account.')
@@ -340,7 +366,7 @@ function LoginPage({ addToast }: { addToast: (title: string, desc: string, type?
               </div>
               <div>
                 <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow-md">
-                  PR•FLUX
+                  FLUX
                 </h1>
                 <span className="block text-[10px] font-bold uppercase tracking-[0.25em] text-indigo-200/90">
                   AI Learning Engine
@@ -516,7 +542,7 @@ function LoginPage({ addToast }: { addToast: (title: string, desc: string, type?
                 Create Account
               </h2>
               <p className="mt-1.5 text-xs text-indigo-200/80">
-                Join PR•FLUX to start adaptive AI study sessions.
+                Join FLUX to start adaptive AI study sessions.
               </p>
 
               <form onSubmit={handleSignUpSubmit} className="mt-5 space-y-3.5">
@@ -729,7 +755,7 @@ function LoginPage({ addToast }: { addToast: (title: string, desc: string, type?
                 <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
               </svg>
               <h3 className="mt-3 text-lg font-bold text-white">Choose an account</h3>
-              <p className="text-xs text-slate-400 mt-0.5">to continue to PR•FLUX</p>
+              <p className="text-xs text-slate-400 mt-0.5">to continue to FLUX</p>
             </div>
 
             <div className="mt-5 space-y-2 border-y border-white/10 py-3">
@@ -903,92 +929,126 @@ function DashboardPage() {
     setIsAiOpen(true)
   }
 
+  // Stagger Motion Variants
+  const staggerContainer: Variants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.08,
+        delayChildren: 0.05,
+      },
+    },
+  }
+
+  const staggerItem: Variants = {
+    hidden: { opacity: 0, y: 16 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.38,
+        ease: 'easeOut',
+      },
+    },
+  }
+
   return (
     <Shell title="Dashboard">
-      <div className="space-y-6">
-        {/* Hero Banner with Ask Flux Trigger */}
-        <div className="flex flex-col gap-5 rounded-[28px] border border-slate-200 bg-gradient-to-r from-indigo-600 via-violet-600 to-blue-500 p-6 text-white shadow-lg shadow-indigo-200/60 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-indigo-100 font-semibold text-xs tracking-wide">
-              <FluxLogo size={18} glow /> Ask Flux · AI Study Assistant
+      <motion.div
+        variants={staggerContainer}
+        initial="hidden"
+        animate="visible"
+        className="space-y-6"
+      >
+        {/* Hero Banner with Ask Flux Trigger (The ONE Bold Y2K Moment) */}
+        <motion.div
+          variants={staggerItem}
+          className="relative overflow-hidden flex flex-col gap-5 rounded-[28px] border border-white/20 bg-gradient-to-r from-indigo-600 via-violet-600 to-blue-500 p-6 sm:p-7 text-white shadow-xl shadow-indigo-500/20 lg:flex-row lg:items-center lg:justify-between"
+        >
+          {/* Specular Ambient Glow Overlays */}
+          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/15 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -left-16 -bottom-16 h-60 w-60 rounded-full bg-indigo-300/20 blur-2xl" />
+
+          <div className="relative z-10">
+            <div className="flex items-center gap-2 text-indigo-100 font-semibold text-xs tracking-y2k">
+              <FluxLogo size={18} glow /> Ask Flux AI Study Assistant
             </div>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight">
+            <h2 className="mt-3 text-3xl sm:text-4xl font-serif font-bold tracking-tight text-white drop-shadow-xs">
               Welcome back, {firstName}.
             </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-indigo-100">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-indigo-100/95 font-medium tracking-y2k">
               Ready to accelerate your learning? Ask Flux to break down tough lecture concepts, solve tricky problems, or craft an exam cheat-sheet in seconds!
             </p>
           </div>
-          <div className="flex items-center">
+          <div className="relative z-10 flex items-center shrink-0">
             <AskFluxButton onClick={() => handleOpenChat()} />
           </div>
-        </div>
+        </motion.div>
+
+        {/* Hairline Divider */}
+        <div className="hairline-divider" />
 
         {/* Real Dynamic Stats Grid — Exactly 4 Evenly Spaced Cards (Zero Mock) */}
         {loading ? (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <motion.div variants={staggerItem} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-28 rounded-3xl bg-white border border-slate-200/80 p-4 shadow-sm animate-pulse flex flex-col justify-between">
-                <div className="h-4 w-24 rounded bg-slate-100" />
-                <div className="h-8 w-16 rounded bg-slate-200" />
+              <div key={i} className="glass-stat-card h-28 rounded-3xl p-4 flex flex-col justify-between overflow-hidden">
+                <div className="h-4 w-24 rounded-lg skeleton-shimmer" />
+                <div className="h-8 w-20 rounded-lg skeleton-shimmer" />
               </div>
             ))}
-          </div>
+          </motion.div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="animate-card-enter delay-50">
-              <StatCard
-                label="Overall learning score"
-                value={`${stats.learningScore}%`}
-                delta={stats.deltas?.learningScore || '+0%'}
-                tone="indigo"
-                icon={TrendingUp}
-              />
-            </div>
-            <div className="animate-card-enter delay-100">
-              <StatCard
-                label="Study streak"
-                value={`${stats.streak} days`}
-                delta={stats.deltas?.streak || '0 days'}
-                tone="emerald"
-                icon={Flame}
-              />
-            </div>
-            <div className="animate-card-enter delay-150">
-              <StatCard
-                label="Accuracy"
-                value={`${stats.accuracy}%`}
-                delta={stats.deltas?.accuracy || '0%'}
-                tone="sky"
-                icon={Target}
-              />
-            </div>
-            <div className="animate-card-enter delay-200">
-              <StatCard
-                label="Study time"
-                value={stats.studyTime}
-                delta={stats.deltas?.studyTime || '0m'}
-                tone="amber"
-                icon={Clock3}
-              />
-            </div>
-          </div>
+          <motion.div variants={staggerItem} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard
+              label="Overall learning score"
+              value={`${stats.learningScore}%`}
+              delta={stats.deltas?.learningScore || '+0%'}
+              tone="indigo"
+              icon={TrendingUp}
+            />
+            <StatCard
+              label="Study streak"
+              value={`${stats.streak} days`}
+              delta={stats.deltas?.streak || '0 days'}
+              tone="emerald"
+              icon={Flame}
+            />
+            <StatCard
+              label="Accuracy"
+              value={`${stats.accuracy}%`}
+              delta={stats.deltas?.accuracy || '0%'}
+              tone="sky"
+              icon={Target}
+            />
+            <StatCard
+              label="Study time"
+              value={stats.studyTime}
+              delta={stats.deltas?.studyTime || '0m'}
+              tone="amber"
+              icon={Clock3}
+            />
+          </motion.div>
         )}
 
-        {/* Main Grid: Recent Tabs (Left) + Smart Study Plan (Right) */}
-        <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
+        {/* Hairline Divider */}
+        <div className="hairline-divider" />
+
+        {/* Main Grid: Asymmetric Editorial Layout: Wide primary content column (~75 char max) + pull-quote recommendations */}
+        <motion.div variants={staggerItem} className="grid gap-6 xl:grid-cols-[1.5fr_1fr] items-start">
           {/* Left Column: Recent Tabs Section */}
-          <div className="animate-card-enter delay-250 rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between">
+          <div className="glass-stat-card rounded-[28px] p-5 sm:p-6 flex flex-col justify-between max-w-3xl">
             <div>
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-xl font-bold text-slate-900">Recent tabs</h3>
-                  <p className="mt-0.5 text-xs text-slate-500">Jump back into your recent conversations.</p>
+                  <h3 className="text-xl font-serif font-bold text-slate-900 dark:text-white">Recent tabs</h3>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 tracking-y2k">Jump back into your recent conversations.</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleOpenChat()}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 transition cursor-pointer tracking-y2k"
                 >
                   <span>View all</span>
                   <ChevronRight size={14} />
@@ -998,30 +1058,30 @@ function DashboardPage() {
               {loading ? (
                 <div className="mt-4 space-y-3">
                   {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="flex items-center gap-3.5 rounded-2xl border border-slate-100 bg-slate-50/50 p-3.5 animate-pulse">
-                      <div className="h-9 w-9 rounded-xl bg-slate-200 shrink-0" />
+                    <div key={i} className="flex items-center gap-3.5 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-3.5">
+                      <div className="h-9 w-9 rounded-xl skeleton-shimmer shrink-0" />
                       <div className="flex-1 space-y-2">
-                        <div className="h-3.5 w-1/3 rounded bg-slate-200" />
-                        <div className="h-3 w-2/3 rounded bg-slate-100" />
+                        <div className="h-3.5 w-1/3 rounded-lg skeleton-shimmer" />
+                        <div className="h-3 w-2/3 rounded-lg skeleton-shimmer" />
                       </div>
-                      <div className="h-3 w-12 rounded bg-slate-100 shrink-0" />
+                      <div className="h-3 w-12 rounded-lg skeleton-shimmer shrink-0" />
                     </div>
                   ))}
                 </div>
               ) : recentChats.length === 0 ? (
-                <div className="mt-5 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/60 p-8 text-center">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 shadow-2xs">
+                <div className="mt-5 rounded-2xl border-2 border-dashed border-slate-200 dark:border-white/10 bg-white/40 dark:bg-slate-800/30 p-8 text-center">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 shadow-2xs">
                     <MessageSquare size={22} />
                   </div>
-                  <h4 className="mt-3 text-sm font-bold text-slate-900">No recent conversations yet</h4>
-                  <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
+                  <h4 className="mt-3 text-sm font-bold text-slate-900 dark:text-white tracking-y2k">No recent conversations yet</h4>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto tracking-y2k">
                     Ask Flux anything to get started — your recent conversations will show up here.
                   </p>
                   <div className="mt-5 flex justify-center">
                     <button
                       type="button"
                       onClick={() => handleOpenChat()}
-                      className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500 transition shadow-sm active:scale-95 cursor-pointer"
+                      className="btn-fill-sweep inline-flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500 transition shadow-sm active:scale-95 cursor-pointer tracking-y2k"
                     >
                       <FluxLogo size={14} glow />
                       <span>Start Conversation with Flux</span>
@@ -1029,32 +1089,32 @@ function DashboardPage() {
                   </div>
                 </div>
               ) : (
-                <div className="mt-4 divide-y divide-slate-100 rounded-2xl border border-slate-200/80 bg-slate-50/40 overflow-hidden">
+                <div className="mt-4 divide-y divide-slate-100 dark:divide-white/5 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white/50 dark:bg-slate-800/20 overflow-hidden">
                   {recentChats.map((chat) => (
                     <button
                       key={chat.id}
                       type="button"
                       onClick={() => handleOpenChat(chat.id)}
-                      className="group flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-all hover:bg-white hover:shadow-2xs cursor-pointer"
+                      className="group flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left rounded-xl transition-all duration-200 hover:bg-white dark:hover:bg-slate-800/90 hover:-translate-y-0.5 hover:shadow-xs hover:border-indigo-400/50 active:scale-[0.99] cursor-pointer"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white border border-slate-200/80 shadow-2xs group-hover:border-indigo-400 group-hover:text-indigo-600 text-slate-500 transition-colors">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-white/10 shadow-2xs group-hover:border-indigo-400 group-hover:text-indigo-600 text-slate-500 transition-colors">
                           <MessageSquare size={16} />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-sm font-bold text-slate-900 truncate group-hover:text-indigo-600 transition-colors">
+                          <div className="text-sm font-bold text-slate-900 dark:text-white truncate group-hover:text-indigo-600 transition-colors tracking-y2k">
                             {chat.title || 'Untitled Conversation'}
                           </div>
-                          <p className="text-xs text-slate-500 truncate mt-0.5 max-w-md">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5 max-w-md tracking-y2k">
                             {chat.last_message || 'Click to continue conversation...'}
                           </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-[11px] font-medium text-slate-400">
+                        <span className="text-[11px] font-medium text-slate-400 tracking-y2k">
                           {formatRelativeTime(chat.updated_at)}
                         </span>
-                        <ChevronRight size={14} className="text-slate-400 group-hover:text-slate-700 transition-transform group-hover:translate-x-0.5" />
+                        <ChevronRight size={14} className="text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-transform group-hover:translate-x-0.5" />
                       </div>
                     </button>
                   ))}
@@ -1063,48 +1123,50 @@ function DashboardPage() {
             </div>
           </div>
 
-          {/* Right Panel: Smart Study Plan (Intact & Grounded in Real Data) */}
+          {/* Right Panel: Smart Study Plan (Grounded in Real Data with Editorial Pull-Quote Treatment) */}
           <div className="space-y-6">
-            <div className="animate-card-enter delay-300 rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="glass-stat-card rounded-[28px] p-5 sm:p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Adaptive coaching</p>
-                  <h3 className="mt-1 text-xl font-bold text-slate-900">Smart Study Plan</h3>
+                  <p className="text-xs tracking-y2k text-slate-500 dark:text-slate-400 font-medium">Adaptive coaching</p>
+                  <h3 className="mt-1 text-xl font-serif font-bold text-slate-900 dark:text-white">Smart Study Plan</h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => navigate('/assessment')}
-                  className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600 hover:bg-indigo-100 active:scale-95 transition cursor-pointer"
+                  className="btn-fill-sweep rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-slate-200/80 dark:border-white/10 px-3.5 py-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:text-white active:scale-95 transition-all cursor-pointer tracking-y2k"
                 >
                   Start Assessment
                 </button>
               </div>
 
-              <div className="mt-5 space-y-3">
-                {/* High Yield Topic */}
-                <div className="rounded-2xl border border-indigo-100 bg-indigo-50/40 p-4">
-                  <div className="text-xs font-bold uppercase tracking-wider text-indigo-600">High Yield Topic</div>
-                  <div className="mt-1 font-bold text-slate-900">{studyPlan.highYield.title}</div>
-                  <p className="mt-1 text-xs text-slate-600">{studyPlan.highYield.description}</p>
+              <div className="mt-6 space-y-6">
+                {/* High Yield Topic - Editorial Pull-Quote */}
+                <div className="editorial-pull-quote pl-4 py-1 space-y-2">
+                  <div className="text-xs font-semibold tracking-y2k text-indigo-700 dark:text-indigo-400">High-Yield Priority Topic</div>
+                  <div className="font-serif text-lg font-bold text-slate-900 dark:text-white leading-snug">{studyPlan.highYield.title}</div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-prose tracking-y2k">{studyPlan.highYield.description}</p>
                   <button
                     type="button"
                     onClick={() => navigate(studyPlan.highYield.quizId ? `/assessment/mcq/${studyPlan.highYield.quizId}` : '/assessment/mcq')}
-                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:underline active:scale-95 cursor-pointer"
+                    className="btn-fill-sweep mt-2 inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-slate-900/60 px-3.5 py-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:text-white active:scale-95 transition-all cursor-pointer tracking-y2k"
                   >
                     <span>Practice {studyPlan.highYield.subject} Assessment</span>
                     <ArrowRight size={13} />
                   </button>
                 </div>
 
-                {/* Recall Deck */}
-                <div className="rounded-2xl border border-violet-100 bg-violet-50/40 p-4">
-                  <div className="text-xs font-bold uppercase tracking-wider text-violet-600">Recall Deck</div>
-                  <div className="mt-1 font-bold text-slate-900">{studyPlan.recallDeck.title}</div>
-                  <p className="mt-1 text-xs text-slate-600">{studyPlan.recallDeck.description}</p>
+                <div className="hairline-divider" />
+
+                {/* Recall Deck - Editorial Pull-Quote */}
+                <div className="editorial-pull-quote pl-4 py-1 space-y-2">
+                  <div className="text-xs font-semibold tracking-y2k text-violet-700 dark:text-violet-400">Spaced Recall Deck</div>
+                  <div className="font-serif text-lg font-bold text-slate-900 dark:text-white leading-snug">{studyPlan.recallDeck.title}</div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-prose tracking-y2k">{studyPlan.recallDeck.description}</p>
                   <button
                     type="button"
                     onClick={() => navigate('/flashcards')}
-                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-violet-600 hover:underline active:scale-95"
+                    className="btn-fill-sweep mt-2 inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-slate-900/60 px-3.5 py-1.5 text-xs font-bold text-violet-700 dark:text-violet-300 hover:text-white active:scale-95 transition-all cursor-pointer tracking-y2k"
                   >
                     <span>Flip Flashcards</span>
                     <ArrowRight size={13} />
@@ -1113,7 +1175,8 @@ function DashboardPage() {
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
+      </motion.div>
 
         <AskFluxPanel
           isOpen={isAiOpen}
@@ -1124,7 +1187,6 @@ function DashboardPage() {
           }}
           initialChatId={selectedChatId}
         />
-      </div>
     </Shell>
   )
 }

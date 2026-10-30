@@ -4,6 +4,7 @@ import crypto from 'node:crypto'
 import express, { type Request, type Response, type NextFunction } from 'express'
 import multer from 'multer'
 import { dbService, uploadsDir, type AttachmentItem } from './db.ts'
+import { executeCode } from './codeRunner.ts'
 import { dataStore } from './mongoDb.ts'
 import {
   extractDocumentText,
@@ -11,6 +12,8 @@ import {
   transcribeAndSummarizeVoiceNote,
   transcribeAudio,
   generateAIAnswer,
+  extractFormulasFromText,
+  extractDefinitionsFromText,
   parseSyllabusWithGemini,
   analyzeSubjectFile,
   generateStructuredStudyNote,
@@ -43,6 +46,7 @@ import {
   validateBuddyChat,
   validateAssessmentSubmission,
 } from './middleware/validateInputs.ts'
+import { validateUploadedFiles } from './middleware/fileSecurity.ts'
 
 export const apiRouter = express.Router()
 
@@ -250,9 +254,10 @@ const handleAskFlux = async (req: Request, res: Response) => {
     content: m.content,
   }))
 
-  // Retrieve user's configured AI Personality from Database
+  // Retrieve user's configured AI Personality & Learning Mode
   const userSettings = dbService.getUserSettings(userId)
   const requestedPersonality = userSettings.ai_personality || req.body.aiPersonality || 'professional'
+  const requestedMode = req.body.aiMode || req.query.aiMode || 'tutor'
 
   // Generate AI response with Google Search Grounding & multimodality via @google/genai
   const aiResult = await generateAIAnswer({
@@ -262,6 +267,7 @@ const handleAskFlux = async (req: Request, res: Response) => {
     imageFiles,
     pdfFiles,
     aiPersonality: requestedPersonality,
+    aiMode: requestedMode,
   })
 
   // Store Assistant Message
@@ -274,12 +280,246 @@ const handleAskFlux = async (req: Request, res: Response) => {
     answer: aiResult.answer,
     sources: aiResult.sources || [],
     attachments,
+    aiMode: requestedMode,
   })
 }
 
-// Route: POST /api/askflux (and /api/ai/ask alias)
-apiRouter.post('/askflux', aiRateLimiter, uploadFields, validateAskFlux, asyncHandler(handleAskFlux))
-apiRouter.post('/ai/ask', aiRateLimiter, uploadFields, validateAskFlux, asyncHandler(handleAskFlux))
+// Route: POST /api/askflux (and /api/ai/ask alias) with file security verification
+apiRouter.post('/askflux', aiRateLimiter, uploadFields, validateUploadedFiles, validateAskFlux, asyncHandler(handleAskFlux))
+apiRouter.post('/ai/ask', aiRateLimiter, uploadFields, validateUploadedFiles, validateAskFlux, asyncHandler(handleAskFlux))
+
+// -------------------------------------------------------------
+// Flux Reference Vault Routes: /api/flux-vault
+// -------------------------------------------------------------
+apiRouter.get(
+  '/flux-vault',
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id || (req.query.userId as string) || 'aarav-mehta'
+    const items = dbService.getVaultItems(userId)
+    return res.json(items)
+  }),
+)
+
+apiRouter.post(
+  '/flux-vault',
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id || req.body.userId || 'aarav-mehta'
+    const {
+      title,
+      sourceFilename,
+      chatId,
+      summary,
+      contentMarkdown,
+      pdfDataUrl,
+      sizeBytes,
+      pageCount,
+      createdAt,
+      createdAtIst,
+    } = req.body
+
+    if (!title || typeof title !== 'string') {
+      return res.status(400).json({ error: 'Title is required for vault item.' })
+    }
+
+    const saved = dbService.saveVaultItem(userId, {
+      title: title.trim(),
+      sourceFilename,
+      chatId,
+      summary,
+      contentMarkdown,
+      pdfDataUrl,
+      sizeBytes: Number(sizeBytes) || 0,
+      pageCount: Number(pageCount) || 1,
+      createdAt,
+      createdAtIst,
+    })
+
+    return res.status(201).json(saved)
+  }),
+)
+
+apiRouter.get(
+  '/flux-vault/:id',
+  asyncHandler(async (req: Request, res: Response) => {
+    const item = dbService.getVaultItemById(String(req.params.id))
+    if (!item) {
+      return res.status(404).json({ error: 'Vault item not found.' })
+    }
+    return res.json(item)
+  }),
+)
+
+apiRouter.delete(
+  '/flux-vault/:id',
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id || (req.query.userId as string) || 'aarav-mehta'
+    dbService.deleteVaultItem(String(req.params.id), userId)
+    return res.json({ success: true, id: req.params.id })
+  }),
+)
+
+// -------------------------------------------------------------
+// Student-Only Workflow Endpoints
+// -------------------------------------------------------------
+
+// 1. Formula & Definition Extractors
+apiRouter.post(
+  '/extract/formulas',
+  asyncHandler(async (req: Request, res: Response) => {
+    const text = req.body.text || ''
+    if (!text.trim()) {
+      return res.status(400).json({ error: 'Text content is required for formula extraction.' })
+    }
+    const formulas = await extractFormulasFromText(text)
+    return res.json({ formulas })
+  }),
+)
+
+apiRouter.post(
+  '/extract/definitions',
+  asyncHandler(async (req: Request, res: Response) => {
+    const text = req.body.text || ''
+    if (!text.trim()) {
+      return res.status(400).json({ error: 'Text content is required for definition extraction.' })
+    }
+    const definitions = await extractDefinitionsFromText(text)
+    return res.json({ definitions })
+  }),
+)
+
+// 2. Student Attendance API
+apiRouter.get(
+  '/attendance',
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id || (req.query.userId as string) || 'aarav-mehta'
+    const records = dbService.getAttendance(userId)
+    return res.json(records)
+  }),
+)
+
+apiRouter.post(
+  '/attendance',
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id || req.body.userId || 'aarav-mehta'
+    const { id, subjectName, attendedClasses, totalClasses, targetPercentage } = req.body
+    if (!subjectName) {
+      return res.status(400).json({ error: 'Subject name is required.' })
+    }
+    const record = dbService.saveAttendance(userId, {
+      id,
+      subjectName,
+      attendedClasses: Number(attendedClasses) || 0,
+      totalClasses: Number(totalClasses) || 0,
+      targetPercentage: Number(targetPercentage) || 75,
+    })
+    return res.json(record)
+  }),
+)
+
+apiRouter.delete(
+  '/attendance/:id',
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id || (req.query.userId as string) || 'aarav-mehta'
+    dbService.deleteAttendance(String(req.params.id), userId)
+    return res.json({ success: true, id: req.params.id })
+  }),
+)
+
+// 3. Study Planner Tasks API
+apiRouter.get(
+  '/planner/tasks',
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id || (req.query.userId as string) || 'aarav-mehta'
+    const tasks = dbService.getTasks(userId)
+    return res.json(tasks)
+  }),
+)
+
+apiRouter.post(
+  '/planner/tasks',
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id || req.body.userId || 'aarav-mehta'
+    const { title, subject, dueDate, priority, estimatedMinutes } = req.body
+    if (!title) {
+      return res.status(400).json({ error: 'Task title is required.' })
+    }
+    const created = dbService.createTask(userId, {
+      title,
+      subject,
+      dueDate,
+      priority,
+      estimatedMinutes: Number(estimatedMinutes) || 45,
+    })
+    return res.status(201).json(created)
+  }),
+)
+
+apiRouter.patch(
+  '/planner/tasks/:id/toggle',
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id || (req.query.userId as string) || 'aarav-mehta'
+    const result = dbService.toggleTask(String(req.params.id), userId)
+    if (!result) return res.status(404).json({ error: 'Task not found' })
+    return res.json(result)
+  }),
+)
+
+apiRouter.delete(
+  '/planner/tasks/:id',
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id || (req.query.userId as string) || 'aarav-mehta'
+    dbService.deleteTask(String(req.params.id), userId)
+    return res.json({ success: true, id: req.params.id })
+  }),
+)
+
+// 4. College GPA & Courses API
+apiRouter.get(
+  '/college/gpa',
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id || (req.query.userId as string) || 'aarav-mehta'
+    const courses = dbService.getGpaCourses(userId)
+    return res.json(courses)
+  }),
+)
+
+apiRouter.post(
+  '/college/gpa',
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id || req.body.userId || 'aarav-mehta'
+    const { id, semester, courseName, credits, gradePoint } = req.body
+    if (!courseName || !semester) {
+      return res.status(400).json({ error: 'Course name and semester are required.' })
+    }
+    const course = dbService.saveGpaCourse(userId, {
+      id,
+      semester,
+      courseName,
+      credits: Number(credits) || 3,
+      gradePoint: Number(gradePoint) || 8.0,
+    })
+    return res.json(course)
+  }),
+)
+
+apiRouter.delete(
+  '/college/gpa/:id',
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id || (req.query.userId as string) || 'aarav-mehta'
+    dbService.deleteGpaCourse(String(req.params.id), userId)
+    return res.json({ success: true, id: req.params.id })
+  }),
+)
+
+// 5. Revision Hub Queue API
+apiRouter.get(
+  '/revision/queue',
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id || (req.query.userId as string) || 'aarav-mehta'
+    const queue = dbService.getRevisionQueue(userId)
+    return res.json(queue)
+  }),
+)
 
 // -------------------------------------------------------------
 // POST /api/ai/transcribe - Real-time Voice / Mic transcription
@@ -2527,6 +2767,21 @@ apiRouter.get(
     const userId = (req.headers['x-user-id'] as string) || (req.query.userId as string) || 'aarav-mehta'
     const logs = dbService.getStudyBuddyXpLogs(userId, 30)
     return res.json({ logs })
+  }),
+)
+
+// -------------------------------------------------------------
+// Live Code Execution & Compilation Runner: POST /api/code/run
+// -------------------------------------------------------------
+apiRouter.post(
+  '/code/run',
+  asyncHandler(async (req: Request, res: Response) => {
+    const { language = 'python', code = '', stdin = '' } = req.body
+    if (!code || typeof code !== 'string') {
+      return res.status(400).json({ error: 'Code content is required for execution.' })
+    }
+    const result = await executeCode({ language, code, stdin })
+    return res.json(result)
   }),
 )
 

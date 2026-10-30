@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 /**
- * Environment & Configuration Validator for PR-FLUX
+ * Environment & Configuration Validator for FLUX
  * Ensures all required environment keys from .env.example are properly set.
  */
 
@@ -123,7 +123,7 @@ export function validateEnvironment(options = { autoCreate: true, silent: false 
 
   if (!options.silent) {
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
-    console.log('🔧 PR•FLUX ENVIRONMENT CONFIGURATION REPORT')
+    console.log('🔧 FLUX ENVIRONMENT CONFIGURATION REPORT')
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
 
     if (results.configuredKeys.length > 0) {

@@ -115,7 +115,7 @@ export function SharedChatPage() {
             <button
               type="button"
               onClick={() => navigate('/dashboard')}
-              title="Return to PR•FLUX Dashboard"
+              title="Return to FLUX Dashboard"
               className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
             >
               <ArrowLeft size={16} />

@@ -16,12 +16,22 @@ function isDisallowedUrl(rawUrl: string): boolean {
       host === '127.0.0.1' ||
       host === '0.0.0.0' ||
       host === '::1' ||
+      host === '0' ||
       host === '169.254.169.254' || // AWS/GCP/Azure link-local metadata
+      host === 'metadata.google.internal' ||
+      host === 'metadata.goog' ||
+      host.includes('metadata') ||
       host.endsWith('.local') ||
       host.endsWith('.internal') ||
       host.startsWith('10.') ||
       host.startsWith('192.168.') ||
-      /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(host)
+      /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(host) ||
+      host.startsWith('127.') ||
+      host.startsWith('0177.') || // Octal 127
+      host.startsWith('0x7f.') || // Hex 127
+      host === '[::1]' ||
+      host.startsWith('[fe80:') ||
+      host.startsWith('[fd')
     ) {
       return true
     }

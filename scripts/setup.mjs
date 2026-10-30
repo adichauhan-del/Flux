@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Unified Project Setup & Pre-Start Script for PR-FLUX
+ * Unified Project Setup & Pre-Start Script for FLUX
  *
  * Automates cross-platform environment provisioning for all teammates:
  * 1. Node.js version check (>= 20.0.0 for node:sqlite DatabaseSync)
@@ -19,13 +19,13 @@ import { validateEnvironment } from './validate-env.mjs'
 
 const rootDir = process.cwd()
 
-console.log('\n🚀 [DevOps] Running PR•FLUX Project Setup & Pre-Flight Check...\n')
+console.log('\n🚀 [DevOps] Running FLUX Project Setup & Pre-Flight Check...\n')
 
 // 1. Verify Node.js Version
 const nodeVersion = process.versions.node
 const [major] = nodeVersion.split('.').map(Number)
 if (major < 20) {
-  console.error(`❌ [Node Version Error]: PR-FLUX requires Node.js v20.0.0 or higher for native SQLite support (node:sqlite DatabaseSync).`)
+  console.error(`❌ [Node Version Error]: FLUX requires Node.js v20.0.0 or higher for native SQLite support (node:sqlite DatabaseSync).`)
   console.error(`   Currently running: Node.js v${nodeVersion}`)
   console.error(`   👉 Please install Node.js v20 or v22 LTS: https://nodejs.org/\n`)
   process.exit(1)
@@ -149,5 +149,5 @@ try {
   process.exit(1)
 }
 
-console.log(`\n🎉 [PR•FLUX] Environment setup complete and ready to launch!`)
+console.log(`\n🎉 [FLUX] Environment setup complete and ready to launch!`)
 console.log(`   Run 'npm run dev' to start the application.\n`)

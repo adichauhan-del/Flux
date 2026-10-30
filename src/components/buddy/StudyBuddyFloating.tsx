@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import {
   X,
   Sparkles,
@@ -19,6 +20,36 @@ export function StudyBuddyFloating() {
     newLevel: number
     message: string
   } | null>(null)
+
+  // Auto-dismiss countdown & pause on hover for Morning Briefing
+  const [greetingProgress, setGreetingProgress] = useState(100)
+  const [isGreetingHovered, setIsGreetingHovered] = useState(false)
+
+  useEffect(() => {
+    if (!greeting) {
+      setGreetingProgress(100)
+      return
+    }
+
+    const DURATION = 8000
+    const INTERVAL = 50
+    const decrement = (INTERVAL / DURATION) * 100
+
+    const timer = setInterval(() => {
+      if (isGreetingHovered) return // Pause countdown when hovering
+
+      setGreetingProgress((prev) => {
+        if (prev <= decrement) {
+          clearInterval(timer)
+          setGreeting(null)
+          return 0
+        }
+        return prev - decrement
+      })
+    }, INTERVAL)
+
+    return () => clearInterval(timer)
+  }, [greeting, isGreetingHovered])
 
   // Position & Drag State
   const [pos, setPos] = useState<{ x: number; y: number }>(() => {
@@ -208,46 +239,81 @@ export function StudyBuddyFloating() {
         }}
         className="fixed top-0 left-0 z-40 transition-transform duration-75 select-none"
       >
-        {/* PROACTIVE SPEECH BUBBLE (GREETING) */}
-        {greeting && !isChatOpen && (
-          <div className="absolute bottom-full right-0 mb-3 w-72 sm:w-80 rounded-2xl border border-indigo-200/80 bg-white p-3.5 shadow-xl animate-pop-spring">
-            <div className="flex items-start justify-between gap-2 mb-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-700">
-                <Sparkles size={13} className="text-amber-500" />
-                <span>Flux's Morning Briefing</span>
+        {/* PROACTIVE TOAST NOTIFICATION (MORNING BRIEFING) */}
+        <AnimatePresence>
+          {greeting && !isChatOpen && (
+            <motion.div
+              key="morning-briefing-toast"
+              initial={{ opacity: 0, y: 24, scale: 0.88 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.9, transition: { duration: 0.2 } }}
+              transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+              onMouseEnter={() => setIsGreetingHovered(true)}
+              onMouseLeave={() => setIsGreetingHovered(false)}
+              className="absolute bottom-full right-0 mb-3 w-72 sm:w-80 rounded-3xl border border-indigo-200/90 bg-white/95 dark:bg-slate-900/95 p-4 shadow-2xl backdrop-blur-md overflow-hidden z-50 select-none"
+            >
+              <div className="flex items-start justify-between gap-2 mb-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-indigo-700 dark:text-indigo-400">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-400/20 text-amber-500">
+                    <Sparkles size={13} />
+                  </span>
+                  <span>Flux's Morning Briefing</span>
+                </div>
+                <motion.button
+                  whileHover={{ rotate: 90, scale: 1.15 }}
+                  whileTap={{ scale: 0.9 }}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setGreeting(null)
+                  }}
+                  className="rounded-full p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                  aria-label="Close Morning Briefing"
+                >
+                  <X size={14} />
+                </motion.button>
               </div>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setGreeting(null)
-                }}
-                className="text-slate-400 hover:text-slate-600 transition cursor-pointer"
-              >
-                <X size={14} />
-              </button>
-            </div>
-            <p className="text-xs text-slate-700 leading-relaxed">{greeting.message}</p>
-            <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2 text-[11px]">
-              <span className="font-semibold text-slate-500">
-                Lvl {level} · {streak}d streak
-              </span>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setGreeting(null)
-                  setIsChatOpen(true)
-                }}
-                className="font-bold text-indigo-600 hover:underline cursor-pointer"
-              >
-                Reply to Flux ➔
-              </button>
-            </div>
-            {/* Pointer arrow */}
-            <div className="absolute -bottom-2 right-6 h-3 w-3 rotate-45 border-r border-b border-indigo-200 bg-white" />
-          </div>
-        )}
+
+              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+                {greeting.message}
+              </p>
+
+              <div className="mt-3 flex items-center justify-between border-t border-slate-200/80 dark:border-white/10 pt-2.5 text-[11px]">
+                <motion.span
+                  key={`briefing-streak-${level}-${streak}`}
+                  animate={{ scale: [1, 0.9, 1.12, 1] }}
+                  transition={{ duration: 0.24, ease: 'easeOut' }}
+                  className="font-semibold tracking-y2k text-slate-600 dark:text-slate-300"
+                >
+                  Level {level} · {streak} day streak
+                </motion.span>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setGreeting(null)
+                    setIsChatOpen(true)
+                  }}
+                  className="inline-flex items-center gap-1 font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                >
+                  <span>Reply to Flux</span>
+                  <span>➔</span>
+                </button>
+              </div>
+
+              {/* Animated Progress Bar (Auto-Dismiss Indicator) */}
+              <div className="absolute bottom-0 left-0 right-0 h-1 bg-slate-100 dark:bg-slate-800">
+                <div
+                  className="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500 transition-all duration-75"
+                  style={{ width: `${greetingProgress}%` }}
+                />
+              </div>
+
+              {/* Pointer arrow */}
+              <div className="absolute -bottom-2 right-6 h-3 w-3 rotate-45 border-r border-b border-indigo-200 dark:border-indigo-900/60 bg-white dark:bg-slate-900" />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* PROACTIVE SPEECH BUBBLE (FAREWELL) */}
         {farewell && !greeting && !isChatOpen && (
@@ -345,13 +411,19 @@ export function StudyBuddyFloating() {
             </div>
           </div>
 
-          {/* Level Badge Pill */}
-          <div
-            className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[9px] font-black tracking-wider text-white ring-1 ring-white/30 shadow-xs"
+          {/* Level Badge Pill with Anticipatory Charge-up Bounce */}
+          <motion.div
+            key={`buddy-lvl-${level}`}
+            initial={{ scale: 0.85, opacity: 0 }}
+            animate={{ scale: [1, 0.88, 1.15, 1], opacity: 1 }}
+            whileHover={{ scale: 1.12 }}
+            whileTap={{ scale: 0.92 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className="badge-glow-pulse absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[9px] font-black tracking-y2k text-white ring-1 ring-white/40 shadow-sm cursor-pointer"
             style={{ backgroundColor: 'var(--theme-primary)' }}
           >
-            LVL {level}
-          </div>
+            Level {level}
+          </motion.div>
 
           {/* Hover Tooltip */}
           <div className="pointer-events-none absolute bottom-full mb-2 hidden -translate-x-1/2 left-1/2 whitespace-nowrap rounded-xl bg-slate-900/90 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs group-hover:block transition-all shadow-md">

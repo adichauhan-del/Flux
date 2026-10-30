@@ -31,6 +31,7 @@ export default defineConfig({
     port: Number(process.env.VITE_PORT || process.env.PORT) || 5173,
     strictPort: false,
     cors: true,
+    allowedHosts: true,
   },
   preview: {
     host: process.env.HOST ?? '0.0.0.0',

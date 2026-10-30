@@ -13,7 +13,9 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "validate:env": "node scripts/validate-env.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "start": "node --experimental-strip-types server/index.ts",
+    "tunnel": ".\\cloudflared.exe tunnel --url http://127.0.0.1:3001"
   },
   "dependencies": {
     "@google/genai": "^2.20.0",
@@ -25,6 +27,8 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "firebase": "^12.18.0",
+    "framer-motion": "^13.3.0",
+    "jspdf": "^4.2.1",
     "lucide-react": "^1.39.0",
     "mammoth": "^1.12.2",
     "mongodb": "^7.6.0",
@@ -35,12 +39,14 @@
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.3",
     "recharts": "^3.10.1",
+    "sonner": "^2.0.8",
     "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/jspdf": "^1.3.3",
     "@types/multer": "^2.2.0",
     "@types/node": "^24.13.3",
     "@types/pdf-parse": "^1.1.5",

@@ -326,6 +326,60 @@ try {
   `)
   db.exec(`CREATE INDEX IF NOT EXISTS idx_search_queries_user_concept ON search_queries(user_id, matched_concept_id, created_at);`)
 } catch {}
+try {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS flux_vault (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      source_filename TEXT,
+      chat_id TEXT,
+      summary TEXT,
+      content_markdown TEXT,
+      pdf_data_url TEXT,
+      size_bytes INTEGER DEFAULT 0,
+      page_count INTEGER DEFAULT 1,
+      created_at TEXT NOT NULL,
+      created_at_ist TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_flux_vault_user ON flux_vault(user_id, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS student_attendance (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      subject_name TEXT NOT NULL,
+      attended_classes INTEGER NOT NULL DEFAULT 0,
+      total_classes INTEGER NOT NULL DEFAULT 0,
+      target_percentage REAL NOT NULL DEFAULT 75.0,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_student_attendance_user ON student_attendance(user_id);
+
+    CREATE TABLE IF NOT EXISTS planner_tasks (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      subject TEXT,
+      due_date TEXT,
+      priority TEXT DEFAULT 'Medium',
+      estimated_minutes INTEGER DEFAULT 45,
+      completed INTEGER DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_planner_tasks_user ON planner_tasks(user_id, completed, created_at);
+
+    CREATE TABLE IF NOT EXISTS college_courses_gpa (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      semester TEXT NOT NULL,
+      course_name TEXT NOT NULL,
+      credits REAL NOT NULL DEFAULT 3.0,
+      grade_point REAL NOT NULL DEFAULT 8.0,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_college_courses_gpa_user ON college_courses_gpa(user_id, semester);
+  `)
+} catch {}
 
 export function normalizeConceptName(name: string): string {
   if (!name) return ''
@@ -3599,6 +3653,331 @@ export const dbService = {
       assessmentCounts,
     }
   },
+
+  saveVaultItem(
+    userId: string,
+    item: {
+      id?: string
+      title: string
+      sourceFilename?: string
+      chatId?: string
+      summary?: string
+      contentMarkdown?: string
+      pdfDataUrl?: string
+      sizeBytes?: number
+      pageCount?: number
+      createdAt?: string
+      createdAtIst?: string
+    },
+  ) {
+    const id = item.id || crypto.randomUUID()
+    const now = new Date()
+    const createdAt = item.createdAt || now.toISOString()
+    const createdAtIst =
+      item.createdAtIst ||
+      `${new Intl.DateTimeFormat('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      }).format(now)} IST`
+
+    const stmt = db.prepare(`
+      INSERT INTO flux_vault (
+        id, user_id, title, source_filename, chat_id, summary,
+        content_markdown, pdf_data_url, size_bytes, page_count,
+        created_at, created_at_ist
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `)
+
+    stmt.run(
+      id,
+      userId,
+      item.title,
+      item.sourceFilename || null,
+      item.chatId || null,
+      item.summary || null,
+      item.contentMarkdown || '',
+      item.pdfDataUrl || null,
+      item.sizeBytes || 0,
+      item.pageCount || 1,
+      createdAt,
+      createdAtIst,
+    )
+
+    return this.getVaultItemById(id)
+  },
+
+  getVaultItems(userId: string) {
+    const stmt = db.prepare(`
+      SELECT * FROM flux_vault
+      WHERE user_id = ?
+      ORDER BY created_at DESC
+    `)
+    return stmt.all(userId).map((row: any) => ({
+      id: row.id,
+      userId: row.user_id,
+      title: row.title,
+      sourceFilename: row.source_filename,
+      chatId: row.chat_id,
+      summary: row.summary,
+      contentMarkdown: row.content_markdown,
+      pdfDataUrl: row.pdf_data_url,
+      sizeBytes: row.size_bytes,
+      pageCount: row.page_count,
+      createdAt: row.created_at,
+      createdAtIst: row.created_at_ist,
+    }))
+  },
+
+  getVaultItemById(id: string) {
+    const stmt = db.prepare(`SELECT * FROM flux_vault WHERE id = ?`)
+    const row = stmt.get(id) as any
+    if (!row) return null
+    return {
+      id: row.id,
+      userId: row.user_id,
+      title: row.title,
+      sourceFilename: row.source_filename,
+      chatId: row.chat_id,
+      summary: row.summary,
+      contentMarkdown: row.content_markdown,
+      pdfDataUrl: row.pdf_data_url,
+      sizeBytes: row.size_bytes,
+      pageCount: row.page_count,
+      createdAt: row.created_at,
+      createdAtIst: row.created_at_ist,
+    }
+  },
+
+  deleteVaultItem(id: string, userId: string) {
+    const stmt = db.prepare(`DELETE FROM flux_vault WHERE id = ? AND user_id = ?`)
+    stmt.run(id, userId)
+    return { success: true }
+  },
+
+  // -------------------------------------------------------------
+  // Student Attendance
+  // -------------------------------------------------------------
+  getAttendance(userId: string) {
+    const rows = db.prepare(`SELECT * FROM student_attendance WHERE user_id = ? ORDER BY subject_name ASC`).all(userId) as any[]
+    if (rows.length === 0) {
+      // Auto-seed default university subjects
+      const defaults = [
+        { subject: 'Operating Systems', attended: 28, total: 32 },
+        { subject: 'Database Management Systems', attended: 24, total: 30 },
+        { subject: 'Computer Networks', attended: 19, total: 28 },
+        { subject: 'Algorithms & Data Structures', attended: 31, total: 34 },
+      ]
+      const now = new Date().toISOString()
+      for (const d of defaults) {
+        const id = `att-${Date.now()}-${Math.random().toString(16).slice(2)}`
+        db.prepare(`
+          INSERT INTO student_attendance (id, user_id, subject_name, attended_classes, total_classes, target_percentage, updated_at)
+          VALUES (?, ?, ?, ?, ?, 75.0, ?)
+        `).run(id, userId, d.subject, d.attended, d.total, now)
+      }
+      return db.prepare(`SELECT * FROM student_attendance WHERE user_id = ? ORDER BY subject_name ASC`).all(userId) as any[]
+    }
+    return rows.map((r) => ({
+      id: r.id,
+      userId: r.user_id,
+      subjectName: r.subject_name,
+      attendedClasses: r.attended_classes,
+      totalClasses: r.total_classes,
+      targetPercentage: r.target_percentage,
+      updatedAt: r.updated_at,
+    }))
+  },
+
+  saveAttendance(userId: string, data: { id?: string; subjectName: string; attendedClasses: number; totalClasses: number; targetPercentage?: number }) {
+    const now = new Date().toISOString()
+    const target = data.targetPercentage || 75.0
+    if (data.id) {
+      db.prepare(`
+        UPDATE student_attendance 
+        SET subject_name = ?, attended_classes = ?, total_classes = ?, target_percentage = ?, updated_at = ?
+        WHERE id = ? AND user_id = ?
+      `).run(data.subjectName, data.attendedClasses, data.totalClasses, target, now, data.id, userId)
+      return { id: data.id, ...data, updatedAt: now }
+    } else {
+      const id = `att-${Date.now()}-${Math.random().toString(16).slice(2)}`
+      db.prepare(`
+        INSERT INTO student_attendance (id, user_id, subject_name, attended_classes, total_classes, target_percentage, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `).run(id, userId, data.subjectName, data.attendedClasses, data.totalClasses, target, now)
+      return { id, ...data, updatedAt: now }
+    }
+  },
+
+  deleteAttendance(id: string, userId: string) {
+    db.prepare(`DELETE FROM student_attendance WHERE id = ? AND user_id = ?`).run(id, userId)
+    return { success: true }
+  },
+
+  // -------------------------------------------------------------
+  // Planner Tasks
+  // -------------------------------------------------------------
+  getTasks(userId: string) {
+    const rows = db.prepare(`SELECT * FROM planner_tasks WHERE user_id = ? ORDER BY completed ASC, due_date ASC, created_at DESC`).all(userId) as any[]
+    if (rows.length === 0) {
+      const defaultTasks = [
+        { title: 'Review Belady\'s Anomaly & Page Replacement', subject: 'Operating Systems', priority: 'High', minutes: 40 },
+        { title: 'Practice B-Tree Indexing Numericals', subject: 'DBMS', priority: 'Medium', minutes: 50 },
+        { title: 'Complete TCP 3-Way Handshake Flashcard Deck', subject: 'Computer Networks', priority: 'High', minutes: 25 },
+        { title: 'Solve 5 PYQ Questions on Banker\'s Algorithm', subject: 'Operating Systems', priority: 'High', minutes: 45 },
+      ]
+      const now = new Date().toISOString()
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0]
+      for (const t of defaultTasks) {
+        const id = `task-${Date.now()}-${Math.random().toString(16).slice(2)}`
+        db.prepare(`
+          INSERT INTO planner_tasks (id, user_id, title, subject, due_date, priority, estimated_minutes, completed, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)
+        `).run(id, userId, t.title, t.subject, tomorrow, t.priority, t.minutes, now)
+      }
+      return db.prepare(`SELECT * FROM planner_tasks WHERE user_id = ? ORDER BY completed ASC, due_date ASC, created_at DESC`).all(userId) as any[]
+    }
+    return rows.map((r) => ({
+      id: r.id,
+      userId: r.user_id,
+      title: r.title,
+      subject: r.subject,
+      dueDate: r.due_date,
+      priority: r.priority,
+      estimatedMinutes: r.estimated_minutes,
+      completed: Boolean(r.completed),
+      createdAt: r.created_at,
+    }))
+  },
+
+  createTask(userId: string, data: { title: string; subject?: string; dueDate?: string; priority?: string; estimatedMinutes?: number }) {
+    const id = `task-${Date.now()}-${Math.random().toString(16).slice(2)}`
+    const now = new Date().toISOString()
+    db.prepare(`
+      INSERT INTO planner_tasks (id, user_id, title, subject, due_date, priority, estimated_minutes, completed, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)
+    `).run(id, userId, data.title, data.subject || 'General Study', data.dueDate || now.split('T')[0], data.priority || 'Medium', data.estimatedMinutes || 45, now)
+    return { id, userId, completed: false, createdAt: now, ...data }
+  },
+
+  toggleTask(id: string, userId: string) {
+    const current = db.prepare(`SELECT completed FROM planner_tasks WHERE id = ? AND user_id = ?`).get(id, userId) as any
+    if (!current) return null
+    const newStatus = current.completed ? 0 : 1
+    db.prepare(`UPDATE planner_tasks SET completed = ? WHERE id = ? AND user_id = ?`).run(newStatus, id, userId)
+    return { id, completed: Boolean(newStatus) }
+  },
+
+  deleteTask(id: string, userId: string) {
+    db.prepare(`DELETE FROM planner_tasks WHERE id = ? AND user_id = ?`).run(id, userId)
+    return { success: true }
+  },
+
+  // -------------------------------------------------------------
+  // College GPA & Course Calculator
+  // -------------------------------------------------------------
+  getGpaCourses(userId: string) {
+    const rows = db.prepare(`SELECT * FROM college_courses_gpa WHERE user_id = ? ORDER BY semester ASC, course_name ASC`).all(userId) as any[]
+    if (rows.length === 0) {
+      const defaults = [
+        { sem: 'Sem 5 (Current)', name: 'Operating Systems', credits: 4, grade: 9.0 },
+        { sem: 'Sem 5 (Current)', name: 'Database Management Systems', credits: 4, grade: 8.5 },
+        { sem: 'Sem 5 (Current)', name: 'Computer Networks', credits: 3, grade: 8.0 },
+        { sem: 'Sem 5 (Current)', name: 'Design & Analysis of Algorithms', credits: 4, grade: 9.5 },
+        { sem: 'Sem 4', name: 'Computer Organization & Architecture', credits: 4, grade: 8.5 },
+        { sem: 'Sem 4', name: 'Theory of Computation', credits: 4, grade: 8.0 },
+      ]
+      const now = new Date().toISOString()
+      for (const d of defaults) {
+        const id = `gpa-${Date.now()}-${Math.random().toString(16).slice(2)}`
+        db.prepare(`
+          INSERT INTO college_courses_gpa (id, user_id, semester, course_name, credits, grade_point, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?)
+        `).run(id, userId, d.sem, d.name, d.credits, d.grade, now)
+      }
+      return db.prepare(`SELECT * FROM college_courses_gpa WHERE user_id = ? ORDER BY semester ASC, course_name ASC`).all(userId) as any[]
+    }
+    return rows.map((r) => ({
+      id: r.id,
+      userId: r.user_id,
+      semester: r.semester,
+      courseName: r.course_name,
+      credits: r.credits,
+      gradePoint: r.grade_point,
+      createdAt: r.created_at,
+    }))
+  },
+
+  saveGpaCourse(userId: string, data: { id?: string; semester: string; courseName: string; credits: number; gradePoint: number }) {
+    const now = new Date().toISOString()
+    if (data.id) {
+      db.prepare(`
+        UPDATE college_courses_gpa
+        SET semester = ?, course_name = ?, credits = ?, grade_point = ?
+        WHERE id = ? AND user_id = ?
+      `).run(data.semester, data.courseName, data.credits, data.gradePoint, data.id, userId)
+      return { ...data }
+    } else {
+      const id = `gpa-${Date.now()}-${Math.random().toString(16).slice(2)}`
+      db.prepare(`
+        INSERT INTO college_courses_gpa (id, user_id, semester, course_name, credits, grade_point, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `).run(id, userId, data.semester, data.courseName, data.credits, data.gradePoint, now)
+      return { id, ...data, createdAt: now }
+    }
+  },
+
+  deleteGpaCourse(id: string, userId: string) {
+    db.prepare(`DELETE FROM college_courses_gpa WHERE id = ? AND user_id = ?`).run(id, userId)
+    return { success: true }
+  },
+
+  // -------------------------------------------------------------
+  // Spaced Repetition & Revision Queue
+  // -------------------------------------------------------------
+  getRevisionQueue(userId: string) {
+    // Due flashcards
+    const flashcards = db.prepare(`
+      SELECT * FROM flashcards 
+      WHERE user_id = ? AND (next_review_at IS NULL OR next_review_at <= datetime('now') OR repetitions = 0)
+      ORDER BY next_review_at ASC, repetitions ASC
+      LIMIT 25
+    `).all(userId) as any[]
+
+    // Weak concepts needing spaced revision
+    const weakConcepts = db.prepare(`
+      SELECT * FROM weakness_scores 
+      WHERE user_id = ? 
+      ORDER BY mastery_score ASC 
+      LIMIT 5
+    `).all(userId) as any[]
+
+    return {
+      dueFlashcards: flashcards.map((f) => ({
+        id: f.id,
+        subject: f.subject,
+        front: f.front,
+        back: f.back,
+        difficulty: f.difficulty,
+        repetitions: f.repetitions,
+        intervalDays: f.interval_days,
+        easeFactor: f.ease_factor,
+        nextReviewAt: f.next_review_at,
+      })),
+      weakConcepts: weakConcepts.map((w) => ({
+        chapterName: w.chapter_name,
+        subjectName: w.subject_name,
+        masteryScore: w.mastery_score,
+        accuracy: w.accuracy,
+        recommendation: w.recommendation,
+      })),
+      totalDue: flashcards.length + weakConcepts.length,
+    }
+  },
 }
 
 // Auto-seed initial curricula on fresh clone or new workspace if subjects table is empty
@@ -3606,10 +3985,10 @@ try {
   const row = db.prepare(`SELECT COUNT(*) as count FROM subjects WHERE user_id = 'aarav-mehta'`).get() as { count: number } | undefined
   if (!row || row.count === 0) {
     dbService.seedCurriculumForUser('aarav-mehta')
-    console.log('🌱 [PR•FLUX DB] Auto-seeded default university curriculum for user "aarav-mehta".')
+    console.log('🌱 [FLUX DB] Auto-seeded default university curriculum for user "aarav-mehta".')
   }
 } catch (seedErr) {
-  console.warn('[PR•FLUX DB] Auto-seed check notice:', seedErr)
+  console.warn('[FLUX DB] Auto-seed check notice:', seedErr)
 }
 
 export interface UserSettingsRecord {

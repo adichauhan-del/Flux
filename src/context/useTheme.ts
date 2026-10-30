@@ -30,7 +30,7 @@ export interface PaletteConfig {
 }
 
 export function normalizeThemePalette(key: string | null | undefined): ThemePalette {
-  if (!key) return 'dreamy_mauve'
+  if (!key) return 'midnight_dark'
   const clean = key.trim().toLowerCase().replace(/-/g, '_')
 
   if (clean === 'midnight' || clean === 'midnight_dark') return 'midnight_dark'
@@ -40,129 +40,128 @@ export function normalizeThemePalette(key: string | null | undefined): ThemePale
   if (clean === 'deep_ocean') return 'deep_ocean'
   if (clean === 'azure_sky' || clean === 'azure') return 'azure_sky'
 
-  // Graceful fallback for any old/other keys (indigo, ocean, sunset, forest, lavender)
-  return 'dreamy_mauve'
+  return 'midnight_dark'
 }
 
 export const PALETTES: Record<ThemePalette, PaletteConfig> = {
-  // Image 1: Mauve Palette (#190019, #2B124C, #522B5B, #854F6C, #DFB6B2, #FBE4D8)
-  dreamy_mauve: {
-    id: 'dreamy_mauve',
-    name: 'Dreamy Mauve',
-    description: 'Aubergine and velvet mauve with warm dusty rose and cream tint',
-    primary: '#522B5B',
-    accent: '#854F6C',
-    lightBg: '#FBE4D8',
-    pageBg: '#FBE4D8',
-    cardBg: '#ffffff',
-    borderColor: '#DFB6B2',
-    textPrimary: '#190019',
-    textSecondary: '#522B5B',
-    dark: '#190019',
-    soft: '#DFB6B2',
-    isDark: false,
-    swatches: ['#190019', '#2B124C', '#522B5B', '#854F6C', '#DFB6B2', '#FBE4D8'],
-    swatchColors: ['#522B5B', '#854F6C', '#FBE4D8'],
-  },
-
-  // Image 4: Forest Sage (#0F2A1D, #375534, #6B9071, #AEC3B0, #E3EED4)
-  forest_sage: {
-    id: 'forest_sage',
-    name: 'Forest Sage',
-    description: 'Deep woodland pine with calming eucalyptus sage and matcha tint',
-    primary: '#375534',
-    accent: '#6B9071',
-    lightBg: '#E3EED4',
-    pageBg: '#E3EED4',
-    cardBg: '#ffffff',
-    borderColor: '#AEC3B0',
-    textPrimary: '#0F2A1D',
-    textSecondary: '#375534',
-    dark: '#0F2A1D',
-    soft: '#AEC3B0',
-    isDark: false,
-    swatches: ['#0F2A1D', '#375534', '#6B9071', '#AEC3B0', '#E3EED4'],
-    swatchColors: ['#375534', '#6B9071', '#E3EED4'],
-  },
-
-  // Image 2: Royal Purple (#49225B, #6E3482, #A56ABD, #E7DBEF, #F5EBFA)
-  royal_purple: {
-    id: 'royal_purple',
-    name: 'Royal Purple',
-    description: 'Regal amethyst violet with luminous orchid lilac and soft frost tint',
-    primary: '#6E3482',
-    accent: '#A56ABD',
-    lightBg: '#F5EBFA',
-    pageBg: '#F5EBFA',
-    cardBg: '#ffffff',
-    borderColor: '#E7DBEF',
-    textPrimary: '#49225B',
-    textSecondary: '#6E3482',
-    dark: '#49225B',
-    soft: '#E7DBEF',
-    isDark: false,
-    swatches: ['#49225B', '#6E3482', '#A56ABD', '#E7DBEF', '#F5EBFA'],
-    swatchColors: ['#6E3482', '#A56ABD', '#F5EBFA'],
-  },
-
-  // Image 3: Deep Ocean (#021024, #052659, #5483B3, #7DA0CA, #C1E8FF)
-  deep_ocean: {
-    id: 'deep_ocean',
-    name: 'Deep Ocean',
-    description: 'Abyss navy depths with oceanic mist, steel blue, and ice tint',
-    primary: '#052659',
-    accent: '#5483B3',
-    lightBg: '#C1E8FF',
-    pageBg: '#C1E8FF',
-    cardBg: '#ffffff',
-    borderColor: '#7DA0CA',
-    textPrimary: '#021024',
-    textSecondary: '#052659',
-    dark: '#021024',
-    soft: '#7DA0CA',
-    isDark: false,
-    swatches: ['#021024', '#052659', '#5483B3', '#7DA0CA', '#C1E8FF'],
-    swatchColors: ['#052659', '#5483B3', '#C1E8FF'],
-  },
-
-  // Image 5: Azure Sky (#AED5F5, #367ADF, #4FACE5, #394988, #353A4C)
-  azure_sky: {
-    id: 'azure_sky',
-    name: 'Azure Sky',
-    description: 'Vibrant azure daylight with fresh sky cerulean and icy blue tint',
-    primary: '#367ADF',
-    accent: '#4FACE5',
-    lightBg: '#AED5F5',
-    pageBg: '#AED5F5',
-    cardBg: '#ffffff',
-    borderColor: '#7EBDF0',
-    textPrimary: '#353A4C',
-    textSecondary: '#367ADF',
-    dark: '#353A4C',
-    soft: '#AED5F5',
-    isDark: false,
-    swatches: ['#353A4C', '#394988', '#367ADF', '#4FACE5', '#AED5F5'],
-    swatchColors: ['#367ADF', '#4FACE5', '#AED5F5'],
-  },
-
-  // Midnight Dark (App-wide Dark Mode)
+  // 1. Midnight Dark (Developer Obsidian Pro — Signature Dark Mode)
   midnight_dark: {
     id: 'midnight_dark',
-    name: 'Midnight Dark',
-    description: 'Near-black full dark mode with luminous purple accents',
-    primary: '#7F77DD',
-    accent: '#7F77DD',
-    lightBg: '#242238',
-    pageBg: '#121212',
-    cardBg: '#1a1a1a',
-    borderColor: '#333333',
-    textPrimary: '#f0f0f0',
-    textSecondary: '#a0a0a0',
-    dark: '#0d0d0d',
-    soft: '#333333',
+    name: 'Obsidian Midnight (Dark Pro)',
+    description: 'Deep space obsidian canvas with luminous indigo and violet accents',
+    primary: '#6366F1',
+    accent: '#8B5CF6',
+    lightBg: '#1E293B',
+    pageBg: '#090D16',
+    cardBg: '#111827',
+    borderColor: 'rgba(255, 255, 255, 0.09)',
+    textPrimary: '#F8FAFC',
+    textSecondary: '#94A3B8',
+    dark: '#05070C',
+    soft: '#1E293B',
     isDark: true,
-    swatches: ['#0d0d0d', '#121212', '#1a1a1a', '#242238', '#7F77DD'],
-    swatchColors: ['#7F77DD', '#1a1a1a', '#0d0d0d'],
+    swatches: ['#090D16', '#111827', '#1E293B', '#6366F1', '#8B5CF6', '#F8FAFC'],
+    swatchColors: ['#6366F1', '#111827', '#090D16'],
+  },
+
+  // 2. Dreamy Mauve (Clean Studio with Deep Aubergine & Velvet Violet)
+  dreamy_mauve: {
+    id: 'dreamy_mauve',
+    name: 'Velvet Mauve (Studio)',
+    description: 'Crisp studio canvas with deep aubergine headers and luminous orchid accents',
+    primary: '#7E22CE',
+    accent: '#A855F7',
+    lightBg: '#FAF5FF',
+    pageBg: '#F8FAFC',
+    cardBg: '#ffffff',
+    borderColor: '#E2E8F0',
+    textPrimary: '#0F172A',
+    textSecondary: '#475569',
+    dark: '#1E1B4B',
+    soft: '#F3E8FF',
+    isDark: false,
+    swatches: ['#1E1B4B', '#7E22CE', '#A855F7', '#F3E8FF', '#F8FAFC', '#0F172A'],
+    swatchColors: ['#7E22CE', '#A855F7', '#F8FAFC'],
+  },
+
+  // 3. Forest Sage (Clean Studio with Deep Emerald & Cyber Mint)
+  forest_sage: {
+    id: 'forest_sage',
+    name: 'Emerald Sage (Studio)',
+    description: 'Crisp studio canvas with deep forest pine and vibrant emerald accents',
+    primary: '#059669',
+    accent: '#10B981',
+    lightBg: '#ECFDF5',
+    pageBg: '#F8FAFC',
+    cardBg: '#ffffff',
+    borderColor: '#E2E8F0',
+    textPrimary: '#0F172A',
+    textSecondary: '#475569',
+    dark: '#064E3B',
+    soft: '#D1FAE5',
+    isDark: false,
+    swatches: ['#064E3B', '#059669', '#10B981', '#D1FAE5', '#F8FAFC', '#0F172A'],
+    swatchColors: ['#059669', '#10B981', '#F8FAFC'],
+  },
+
+  // 4. Royal Purple (Clean Studio with Deep Amethyst)
+  royal_purple: {
+    id: 'royal_purple',
+    name: 'Royal Purple (Studio)',
+    description: 'Crisp studio canvas with regal amethyst violet and vibrant lilac',
+    primary: '#6D28D9',
+    accent: '#8B5CF6',
+    lightBg: '#F5F3FF',
+    pageBg: '#F8FAFC',
+    cardBg: '#ffffff',
+    borderColor: '#E2E8F0',
+    textPrimary: '#0F172A',
+    textSecondary: '#475569',
+    dark: '#2E1065',
+    soft: '#EDE9FE',
+    isDark: false,
+    swatches: ['#2E1065', '#6D28D9', '#8B5CF6', '#EDE9FE', '#F8FAFC', '#0F172A'],
+    swatchColors: ['#6D28D9', '#8B5CF6', '#F8FAFC'],
+  },
+
+  // 5. Deep Ocean (Clean Studio with Abyss Navy & Sky Blue)
+  deep_ocean: {
+    id: 'deep_ocean',
+    name: 'Oceanic Blue (Studio)',
+    description: 'Crisp studio canvas with deep navy headers and vivid electric cyan',
+    primary: '#0284C7',
+    accent: '#0EA5E9',
+    lightBg: '#F0F9FF',
+    pageBg: '#F8FAFC',
+    cardBg: '#ffffff',
+    borderColor: '#E2E8F0',
+    textPrimary: '#0F172A',
+    textSecondary: '#475569',
+    dark: '#0C4A6E',
+    soft: '#E0F2FE',
+    isDark: false,
+    swatches: ['#0C4A6E', '#0284C7', '#0EA5E9', '#E0F2FE', '#F8FAFC', '#0F172A'],
+    swatchColors: ['#0284C7', '#0EA5E9', '#F8FAFC'],
+  },
+
+  // 6. Azure Sky (Clean Studio with Electric Sapphire)
+  azure_sky: {
+    id: 'azure_sky',
+    name: 'Sapphire Azure (Studio)',
+    description: 'Crisp studio canvas with deep royal sapphire and electric blue accents',
+    primary: '#2563EB',
+    accent: '#3B82F6',
+    lightBg: '#EFF6FF',
+    pageBg: '#F8FAFC',
+    cardBg: '#ffffff',
+    borderColor: '#E2E8F0',
+    textPrimary: '#0F172A',
+    textSecondary: '#475569',
+    dark: '#1E3A8A',
+    soft: '#DBEAFE',
+    isDark: false,
+    swatches: ['#1E3A8A', '#2563EB', '#3B82F6', '#DBEAFE', '#F8FAFC', '#0F172A'],
+    swatchColors: ['#2563EB', '#3B82F6', '#F8FAFC'],
   },
 }
 

@@ -1,9 +1,11 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { type ComponentType, type ReactNode, useState } from 'react'
+import { motion } from 'framer-motion'
 import { AlertTriangle, ArrowRight, Check, ChevronRight, Clock3, Info, Sparkles, Trash2, TrendingUp, X } from 'lucide-react'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 import { cn } from '../lib/utils'
+import { useCountUp } from '../hooks/useCountUp'
 import type { SubjectItem, WeaknessItem } from '../lib/apiClient'
 
 export type StatCardProps = {
@@ -15,25 +17,40 @@ export type StatCardProps = {
 }
 
 export function StatCard({ label, value, delta, tone, icon: Icon }: StatCardProps) {
+  const animatedValue = useCountUp(value, 950)
+
   const palette = {
-    indigo: 'bg-indigo-50 text-indigo-600',
-    emerald: 'bg-emerald-50 text-emerald-600',
-    violet: 'bg-violet-50 text-violet-600',
-    sky: 'bg-sky-50 text-sky-600',
-    amber: 'bg-amber-50 text-amber-600',
+    indigo: 'bg-indigo-500/10 text-indigo-600 border border-indigo-200/50',
+    emerald: 'bg-emerald-500/10 text-emerald-600 border border-emerald-200/50',
+    violet: 'bg-violet-500/10 text-violet-600 border border-violet-200/50',
+    sky: 'bg-sky-500/10 text-sky-600 border border-sky-200/50',
+    amber: 'bg-amber-500/10 text-amber-600 border border-amber-200/50',
   }
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-200/60">
-      <div className="mb-3 flex items-center justify-between">
-        <span className={cn('flex h-10 w-10 items-center justify-center rounded-2xl', palette[tone])}>
-          <Icon size={18} />
+    <motion.div
+      whileHover={{ scale: 1.02, y: -3 }}
+      whileTap={{ scale: 0.99 }}
+      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+      className="glass-stat-card rounded-3xl p-5 select-none"
+    >
+      <div className="mb-3.5 flex items-center justify-between">
+        <motion.span
+          whileHover={{ rotate: 10, scale: 1.1 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+          className={cn('flex h-11 w-11 items-center justify-center rounded-2xl shadow-2xs transition-colors', palette[tone])}
+        >
+          <Icon size={19} />
+        </motion.span>
+        <span className="rounded-full bg-emerald-500/15 border border-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 shadow-2xs">
+          {delta}
         </span>
-        <span className="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">{delta}</span>
       </div>
-      <div className="text-sm text-slate-500">{label}</div>
-      <div className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{value}</div>
-    </div>
+      <div className="text-xs font-medium tracking-y2k text-slate-500 dark:text-slate-400">{label}</div>
+      <div className="mt-2 text-3xl font-serif font-bold tracking-tight text-slate-900 dark:text-white tabular-nums">
+        {animatedValue}
+      </div>
+    </motion.div>
   )
 }
 
@@ -75,13 +92,13 @@ export function SubjectCard({
   return (
     <div
       onClick={() => onSelect(subject.id)}
-      className="group block w-full rounded-[28px] border border-slate-200 bg-white p-5 text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg cursor-pointer"
+      className="glass-stat-card group block w-full rounded-[28px] p-5 text-left transition duration-200 hover:-translate-y-0.5 cursor-pointer select-none"
     >
-      <div className={cn('mb-4 h-2.5 rounded-full bg-gradient-to-r', subject.accent)} />
+      <div className={cn('mb-4 h-2 rounded-full bg-gradient-to-r', subject.accent)} />
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="text-xs font-medium uppercase tracking-[0.18em] text-slate-400">{subject.code}</div>
-          <div className="mt-2 text-xl font-bold text-slate-900">{subject.name}</div>
+          <div className="text-xs font-medium tracking-y2k text-slate-500">{subject.code}</div>
+          <div className="mt-1.5 text-xl font-serif font-bold text-slate-900 dark:text-white leading-snug">{subject.name}</div>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">{subject.streak}d streak</div>
@@ -250,19 +267,19 @@ export function QuestionCard({
 }) {
   const isCorrect = selected === question.answer
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="glass-stat-card rounded-3xl p-5 sm:p-6 select-none">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <div className="text-xs font-medium uppercase tracking-[0.18em] text-slate-400">Question {index + 1}</div>
+        <div className="text-xs font-medium tracking-y2k text-slate-500 dark:text-slate-400">Question {index + 1}</div>
         {showResult && selected ? (
-          <span className={cn('rounded-full px-2.5 py-1 text-[10px] font-bold', isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800')}>
+          <span className={cn('rounded-full px-2.5 py-1 text-[10px] font-bold', isCorrect ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300' : 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300')}>
             {isCorrect ? '✓ Correct' : '✗ Incorrect'}
           </span>
         ) : selected ? (
-          <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-semibold text-indigo-700">Answered</span>
+          <span className="rounded-full bg-indigo-500/15 border border-indigo-500/25 px-2.5 py-1 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">Answered</span>
         ) : null}
       </div>
 
-      <div className="text-xl font-semibold text-slate-900">{question.question}</div>
+      <div className="text-xl font-serif font-bold text-slate-900 dark:text-white leading-snug">{question.question}</div>
 
       <div className="mt-5 grid gap-3">
         {question.options.map((option) => {
@@ -270,29 +287,33 @@ export function QuestionCard({
           const isAnswer = question.answer === option
 
           return (
-            <button
+            <motion.button
               key={option}
               type="button"
               disabled={showResult}
               onClick={() => onSelect(option)}
+              whileHover={!showResult ? { scale: 1.012, x: 3 } : undefined}
+              whileTap={!showResult ? { scale: 0.98 } : undefined}
+              animate={!showResult && selectedOption ? { scale: [0.98, 1.012, 1] } : undefined}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
               className={cn(
-                'flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm font-medium transition',
-                !showResult && selectedOption ? 'border-2 border-indigo-600 bg-indigo-50 text-indigo-900 font-semibold shadow-xs' : '',
-                !showResult && !selectedOption ? 'border-slate-200 bg-slate-50/70 text-slate-700 hover:border-indigo-200 hover:bg-indigo-50/40' : '',
-                showResult && isAnswer ? 'border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold' : '',
-                showResult && selectedOption && !isAnswer ? 'border-2 border-rose-500 bg-rose-50 text-rose-900 font-bold' : '',
-                showResult && !selectedOption && !isAnswer ? 'border-slate-200 bg-slate-50/40 text-slate-400 opacity-60' : '',
+                'flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm font-medium transition cursor-pointer',
+                !showResult && selectedOption ? 'border-2 border-indigo-600 bg-indigo-50/90 dark:bg-indigo-950/50 text-indigo-950 dark:text-indigo-200 font-semibold shadow-xs ring-2 ring-indigo-500/20' : '',
+                !showResult && !selectedOption ? 'border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-[#111827] text-slate-700 dark:text-slate-300 hover:border-indigo-400/50 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20' : '',
+                showResult && isAnswer ? 'border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 font-bold' : '',
+                showResult && selectedOption && !isAnswer ? 'border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 font-bold' : '',
+                showResult && !selectedOption && !isAnswer ? 'border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/40 text-slate-400 opacity-60' : '',
               )}
             >
-              <span>{option}</span>
+              <span className="tracking-y2k">{option}</span>
               {showResult && isAnswer ? (
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700"><Check size={16} /> Correct</span>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400"><Check size={16} /> Correct</span>
               ) : showResult && selectedOption && !isAnswer ? (
-                <span className="text-xs font-bold text-rose-700">✗ Your Choice</span>
+                <span className="text-xs font-bold text-rose-700 dark:text-rose-400">✗ Your Choice</span>
               ) : !showResult && selectedOption ? (
-                <span className="h-2.5 w-2.5 rounded-full bg-indigo-600" />
+                <span className="h-2.5 w-2.5 rounded-full bg-indigo-600 ring-2 ring-indigo-200 dark:ring-indigo-900" />
               ) : null}
-            </button>
+            </motion.button>
           )
         })}
       </div>

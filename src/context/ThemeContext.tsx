@@ -16,7 +16,7 @@ const AVATAR_STORAGE_KEY = 'prflux_user_avatar'
 function applyThemeToDom(theme: ThemePalette) {
   if (typeof document === 'undefined') return
   const normalized = normalizeThemePalette(theme)
-  const config = PALETTES[normalized] || PALETTES.dreamy_mauve
+  const config = PALETTES[normalized] || PALETTES.midnight_dark
   const root = document.documentElement
 
   root.setAttribute('data-theme', normalized)
@@ -34,14 +34,16 @@ function applyThemeToDom(theme: ThemePalette) {
 
   if (config.isDark) {
     root.classList.add('dark-theme-mode')
+    root.classList.add('dark')
   } else {
     root.classList.remove('dark-theme-mode')
+    root.classList.remove('dark')
   }
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemePalette>(() => {
-    if (typeof window === 'undefined') return 'dreamy_mauve'
+    if (typeof window === 'undefined') return 'midnight_dark'
     const stored = localStorage.getItem(THEME_STORAGE_KEY)
     return normalizeThemePalette(stored)
   })

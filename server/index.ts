@@ -1,11 +1,17 @@
 import 'dotenv/config'
+import fs from 'node:fs'
+import path from 'node:path'
 import express, { type Request, type Response, type NextFunction } from 'express'
 import cors from 'cors'
 import { apiRouter } from './api.ts'
 import { globalRateLimiter } from './middleware/rateLimiter.ts'
 import { authenticateUser } from './middleware/auth.ts'
+import { securityHeaders } from './middleware/securityHeaders.ts'
 
 export const app = express()
+
+// 0. Defense-in-depth Security Headers (CSP, HSTS, X-Frame-Options, MIME protection)
+app.use(securityHeaders)
 
 // 1. Production-Grade Domain-Restricted CORS
 const allowedOrigins = process.env.ALLOWED_ORIGINS
@@ -62,11 +68,20 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   })
 })
 
-// Standalone execution if launched directly
+// 6. Serve static production assets if dist/ exists
+const distPath = path.join(process.cwd(), 'dist')
+if (fs.existsSync(distPath)) {
+  app.use(express.static(distPath))
+  app.get(/^(?!\/api).*/, (_req, res) => {
+    res.sendFile(path.join(distPath, 'index.html'))
+  })
+}
+
+// Standalone execution if launched directly or in production container
 const PORT = Number(process.env.PORT) || 3001
 const HOST = process.env.HOST || '0.0.0.0'
-if (process.env.STANDALONE === 'true') {
+if (process.env.STANDALONE === 'true' || process.env.NODE_ENV === 'production') {
   app.listen(PORT, HOST, () => {
-    console.log(`[PR•FLUX AI API] listening securely on http://${HOST}:${PORT}`)
+    console.log(`[FLUX Fullstack] listening securely on http://${HOST}:${PORT}`)
   })
 }

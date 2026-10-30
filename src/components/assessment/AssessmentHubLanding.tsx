@@ -33,7 +33,7 @@ export function AssessmentHubLanding() {
       title: 'Viva',
       subtitle: 'Spoken questions, spoken answers.',
       description:
-        'A realistic oral examination conducted by PR-FLUX AI. Questions are spoken aloud, you answer by voice, and receive instant verbal critiques and adaptive follow-up questions.',
+        'A realistic oral examination conducted by FLUX AI. Questions are spoken aloud, you answer by voice, and receive instant verbal critiques and adaptive follow-up questions.',
       icon: Mic,
       route: '/assessment/viva',
       badge: 'Voice & Speech AI',

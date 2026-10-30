@@ -1,6 +1,6 @@
 async function runFullQASuite() {
   console.log('================================================================');
-  console.log('🚀 PR-FLUX FULL PRE-DEMO QA PASS & VERIFICATION SUITE');
+  console.log('🚀 FLUX FULL PRE-DEMO QA PASS & VERIFICATION SUITE');
   console.log('================================================================\n');
 
   const baseUrl = 'http://localhost:5173';

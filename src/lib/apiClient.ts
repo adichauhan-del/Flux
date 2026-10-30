@@ -393,7 +393,7 @@ export interface UserActivityItem {
   accent: string
 }
 
-function getActiveUserId(): string {
+export function getActiveUserId(): string {
   try {
     const raw = localStorage.getItem('prflux_google_user')
     if (raw) {
@@ -1147,6 +1147,284 @@ export const api = {
     if (!res.ok) throw new Error('Failed to load XP history')
     return res.json()
   },
+
+  async getFluxVaultItems(): Promise<FluxVaultItem[]> {
+    try {
+      const res = await fetch('/api/flux-vault', { headers: authHeaders() })
+      if (res.ok) {
+        const data = await res.json()
+        try {
+          localStorage.setItem('flux_vault_items', JSON.stringify(data))
+        } catch {}
+        return data
+      }
+    } catch {}
+    try {
+      const stored = localStorage.getItem('flux_vault_items')
+      return stored ? JSON.parse(stored) : []
+    } catch {
+      return []
+    }
+  },
+
+  async saveFluxVaultItem(item: Partial<FluxVaultItem>): Promise<FluxVaultItem> {
+    const res = await fetch('/api/flux-vault', {
+      method: 'POST',
+      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify(item),
+    })
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}))
+      throw new Error(err.error || 'Failed to save to Flux Vault')
+    }
+    const saved = await res.json()
+    try {
+      const stored = localStorage.getItem('flux_vault_items')
+      const items: FluxVaultItem[] = stored ? JSON.parse(stored) : []
+      localStorage.setItem(
+        'flux_vault_items',
+        JSON.stringify([saved, ...items.filter((i) => i.id !== saved.id)]),
+      )
+    } catch {}
+    return saved
+  },
+
+  async deleteFluxVaultItem(id: string): Promise<boolean> {
+    const res = await fetch(`/api/flux-vault/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+    })
+    try {
+      const stored = localStorage.getItem('flux_vault_items')
+      if (stored) {
+        const items: FluxVaultItem[] = JSON.parse(stored)
+        localStorage.setItem('flux_vault_items', JSON.stringify(items.filter((i) => i.id !== id)))
+      }
+    } catch {}
+    return res.ok
+  },
+
+  // -------------------------------------------------------------
+  // Student Attendance
+  // -------------------------------------------------------------
+  async getAttendance(): Promise<AttendanceRecord[]> {
+    const res = await fetch(`/api/attendance?userId=${encodeURIComponent(getActiveUserId())}`, {
+      headers: authHeaders(),
+    })
+    if (!res.ok) return []
+    return res.json()
+  },
+
+  async saveAttendance(data: { id?: string; subjectName: string; attendedClasses: number; totalClasses: number; targetPercentage?: number }): Promise<AttendanceRecord> {
+    const res = await fetch('/api/attendance', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ ...data, userId: getActiveUserId() }),
+    })
+    if (!res.ok) throw new Error('Failed to save attendance')
+    return res.json()
+  },
+
+  async deleteAttendance(id: string): Promise<boolean> {
+    const res = await fetch(`/api/attendance/${id}?userId=${encodeURIComponent(getActiveUserId())}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+    })
+    return res.ok
+  },
+
+  // -------------------------------------------------------------
+  // Planner Tasks
+  // -------------------------------------------------------------
+  async getTasks(): Promise<PlannerTask[]> {
+    const res = await fetch(`/api/planner/tasks?userId=${encodeURIComponent(getActiveUserId())}`, {
+      headers: authHeaders(),
+    })
+    if (!res.ok) return []
+    return res.json()
+  },
+
+  async createTask(task: { title: string; subject?: string; dueDate?: string; priority?: string; estimatedMinutes?: number }): Promise<PlannerTask> {
+    const res = await fetch('/api/planner/tasks', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ ...task, userId: getActiveUserId() }),
+    })
+    if (!res.ok) throw new Error('Failed to create task')
+    return res.json()
+  },
+
+  async toggleTask(id: string): Promise<PlannerTask> {
+    const res = await fetch(`/api/planner/tasks/${id}/toggle`, {
+      method: 'PATCH',
+      headers: authHeaders(),
+    })
+    if (!res.ok) throw new Error('Failed to toggle task')
+    return res.json()
+  },
+
+  async deleteTask(id: string): Promise<boolean> {
+    const res = await fetch(`/api/planner/tasks/${id}?userId=${encodeURIComponent(getActiveUserId())}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+    })
+    return res.ok
+  },
+
+  // -------------------------------------------------------------
+  // College GPA
+  // -------------------------------------------------------------
+  async getGpaCourses(): Promise<CollegeGpaCourse[]> {
+    const res = await fetch(`/api/college/gpa?userId=${encodeURIComponent(getActiveUserId())}`, {
+      headers: authHeaders(),
+    })
+    if (!res.ok) return []
+    return res.json()
+  },
+
+  async saveGpaCourse(data: { id?: string; semester: string; courseName: string; credits: number; gradePoint: number }): Promise<CollegeGpaCourse> {
+    const res = await fetch('/api/college/gpa', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ ...data, userId: getActiveUserId() }),
+    })
+    if (!res.ok) throw new Error('Failed to save course')
+    return res.json()
+  },
+
+  async deleteGpaCourse(id: string): Promise<boolean> {
+    const res = await fetch(`/api/college/gpa/${id}?userId=${encodeURIComponent(getActiveUserId())}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+    })
+    return res.ok
+  },
+
+  // -------------------------------------------------------------
+  // Revision Queue
+  // -------------------------------------------------------------
+  async getRevisionQueue(): Promise<RevisionQueueData> {
+    const res = await fetch(`/api/revision/queue?userId=${encodeURIComponent(getActiveUserId())}`, {
+      headers: authHeaders(),
+    })
+    if (!res.ok) return { dueFlashcards: [], weakConcepts: [], totalDue: 0 }
+    return res.json()
+  },
+
+  // -------------------------------------------------------------
+  // Formula & Definition Extractors
+  // -------------------------------------------------------------
+  async extractFormulas(text: string): Promise<Array<{ formula: string; explanation: string; topic: string }>> {
+    const res = await fetch('/api/extract/formulas', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ text }),
+    })
+    if (!res.ok) return []
+    const data = await res.json()
+    return data.formulas || []
+  },
+
+  async extractDefinitions(text: string): Promise<Array<{ term: string; definition: string; category: string }>> {
+    const res = await fetch('/api/extract/definitions', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ text }),
+    })
+    if (!res.ok) return []
+    const data = await res.json()
+    return data.definitions || []
+  },
+
+  // -------------------------------------------------------------
+  // Live Code Execution & Compilation Runner
+  // -------------------------------------------------------------
+  async runCode(data: { language: string; code: string; stdin?: string }): Promise<CodeExecutionResponse> {
+    const res = await fetch('/api/code/run', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(data),
+    })
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}))
+      return {
+        stdout: '',
+        stderr: err.error || 'Failed to execute code',
+        exitCode: 1,
+        executionTimeMs: 0,
+        language: data.language,
+      }
+    }
+    return res.json()
+  },
+}
+
+export interface CodeExecutionResponse {
+  stdout: string
+  stderr: string
+  exitCode: number
+  executionTimeMs: number
+  timedOut?: boolean
+  language: string
+}
+
+export interface AttendanceRecord {
+  id: string
+  userId: string
+  subjectName: string
+  attendedClasses: number
+  totalClasses: number
+  targetPercentage: number
+  updatedAt: string
+}
+
+export interface PlannerTask {
+  id: string
+  userId: string
+  title: string
+  subject?: string
+  dueDate?: string
+  priority?: string
+  estimatedMinutes?: number
+  completed: boolean
+  createdAt: string
+}
+
+export interface CollegeGpaCourse {
+  id: string
+  userId: string
+  semester: string
+  courseName: string
+  credits: number
+  gradePoint: number
+  createdAt: string
+}
+
+export interface RevisionQueueData {
+  dueFlashcards: FlashcardItem[]
+  weakConcepts: Array<{
+    chapterName: string
+    subjectName: string
+    masteryScore: number
+    accuracy: number
+    recommendation?: string
+  }>
+  totalDue: number
+}
+
+export interface FluxVaultItem {
+  id: string
+  userId: string
+  title: string
+  sourceFilename?: string | null
+  chatId?: string | null
+  summary?: string | null
+  contentMarkdown?: string | null
+  pdfDataUrl?: string | null
+  sizeBytes: number
+  pageCount: number
+  createdAt: string
+  createdAtIst: string
 }
 
 export interface StudyBuddyXpLog {

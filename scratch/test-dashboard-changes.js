@@ -38,9 +38,10 @@ function request(url, options = {}) {
 async function runTests() {
   console.log('=== STARTING DASHBOARD CHANGES VERIFICATION ===\n')
 
+  const port = process.env.PORT || 3001
   // 1. Verify GET /api/dashboard
   console.log('[1/3] Testing GET /api/dashboard...')
-  const dashRes = await request('http://localhost:5173/api/dashboard?userId=aarav-mehta')
+  const dashRes = await request(`http://localhost:${port}/api/dashboard?userId=aarav-mehta`)
   if (dashRes.status !== 200) {
     throw new Error(`GET /api/dashboard failed with status ${dashRes.status}`)
   }
@@ -61,7 +62,7 @@ async function runTests() {
 
   // 2. Verify dedicated endpoint GET /api/dashboard/recent-chats
   console.log('\n[2/3] Testing dedicated GET /api/dashboard/recent-chats...')
-  const recentRes = await request('http://localhost:5173/api/dashboard/recent-chats?limit=5', {
+  const recentRes = await request(`http://localhost:${port}/api/dashboard/recent-chats?limit=5`, {
     headers: { 'x-user-id': 'aarav-mehta' },
   })
   if (recentRes.status !== 200) {
@@ -82,7 +83,7 @@ async function runTests() {
 
   // 3. Test creating a new chat and ensuring it immediately appears in recent-chats
   console.log('\n[3/3] Creating a test chat and verifying immediate appearance in recent-chats...')
-  const createChatRes = await request('http://localhost:5173/api/chats', {
+  const createChatRes = await request(`http://localhost:${port}/api/chats`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-user-id': 'aarav-mehta' },
     body: { title: 'Test Dashboard Topic: Concurrency Control' },
@@ -91,7 +92,7 @@ async function runTests() {
   console.log('✓ Created test chat:', createdChat.id)
 
   // Send a test message
-  await request(`http://localhost:5173/api/chats/${createdChat.id}/messages`, {
+  await request(`http://localhost:${port}/api/chats/${createdChat.id}/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-user-id': 'aarav-mehta' },
     body: { role: 'user', content: 'Explain two-phase locking vs timestamp ordering.' },
@@ -99,7 +100,7 @@ async function runTests() {
   console.log('✓ Added message to chat')
 
   // Re-fetch recent chats
-  const updatedRecentRes = await request('http://localhost:5173/api/dashboard/recent-chats?limit=5', {
+  const updatedRecentRes = await request(`http://localhost:${port}/api/dashboard/recent-chats?limit=5`, {
     headers: { 'x-user-id': 'aarav-mehta' },
   })
   const topChat = updatedRecentRes.body.chats[0]
@@ -111,7 +112,7 @@ async function runTests() {
   }
 
   // Cleanup test chat
-  await request(`http://localhost:5173/api/chats/${createdChat.id}`, {
+  await request(`http://localhost:${port}/api/chats/${createdChat.id}`, {
     method: 'DELETE',
   })
   console.log('✓ Cleaned up test chat')

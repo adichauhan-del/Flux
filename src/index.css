@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 :root {
-  font-family: 'Inter', 'Segoe UI', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
   font-weight: 400;
   font-synthesis: none;
@@ -9,132 +9,178 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* Default Palette: Dreamy Mauve */
-  --theme-primary: #522B5B;
-  --theme-accent: #854F6C;
-  --theme-bg-tint: #FBE4D8;
-  --theme-page-bg: #FBE4D8;
-  --theme-card-bg: #ffffff;
-  --theme-border: #DFB6B2;
-  --theme-text-primary: #190019;
-  --theme-text-secondary: #522B5B;
-  --theme-dark: #190019;
-  --theme-soft: #DFB6B2;
-  --theme-ring: #854F6C;
+  /* Default Palette: Obsidian Midnight Pro (Dark Theme Signature) */
+  --theme-primary: #6366F1;
+  --theme-accent: #8B5CF6;
+  --theme-bg-tint: #1E293B;
+  --theme-page-bg: #090D16;
+  --theme-card-bg: #111827;
+  --theme-border: rgba(255, 255, 255, 0.08);
+  --theme-text-primary: #F8FAFC;
+  --theme-text-secondary: #94A3B8;
+  --theme-dark: #05070C;
+  --theme-soft: #1E293B;
+  --theme-ring: #6366F1;
+
+  /* Design System: Glow & Glass Tokens */
+  --glow-primary: rgba(99, 102, 241, 0.25);
+  --glow-accent: rgba(139, 92, 246, 0.25);
+  --glow-secondary: rgba(59, 130, 246, 0.2);
+  --glass-bg: rgba(17, 24, 39, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.65);
+
+  /* Precision Edge Tokens — Clean Hairlines */
+  --paper: #090D16;
+  --ink: #F8FAFC;
+  --chrome-lilac: rgba(255, 255, 255, 0.08);
+  --y2k-pink: #EC4899;
+  --gradient-primary: linear-gradient(135deg, #6366F1, #8B5CF6);
+  --brushed-metal: #334155;
+  --font-editorial: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 /* ============================================================= */
-/* EXACT Palettes Grounded in User Images                        */
+/* Curated Pro Palettes (Crisp Studio Light & Deep Obsidian Dark)*/
 /* ============================================================= */
 
-/* 1. Dreamy Mauve (Default — Image 1: #190019, #2B124C, #522B5B, #854F6C, #DFB6B2, #FBE4D8) */
+/* 1. Velvet Mauve (Studio Canvas) */
 [data-theme="dreamy_mauve"],
 [data-theme="dreamy-mauve"],
 [data-theme="dreamy"],
 [data-theme="mauve"] {
-  --theme-primary: #522B5B;
-  --theme-accent: #854F6C;
-  --theme-bg-tint: #FBE4D8;
-  --theme-page-bg: #FBE4D8;
+  --theme-primary: #7E22CE;
+  --theme-accent: #A855F7;
+  --theme-bg-tint: #FAF5FF;
+  --theme-page-bg: #F8FAFC;
   --theme-card-bg: #ffffff;
-  --theme-border: #DFB6B2;
-  --theme-text-primary: #190019;
-  --theme-text-secondary: #522B5B;
-  --theme-dark: #190019;
-  --theme-soft: #DFB6B2;
-  --theme-ring: #854F6C;
+  --theme-border: #E2E8F0;
+  --theme-text-primary: #0F172A;
+  --theme-text-secondary: #475569;
+  --theme-dark: #1E1B4B;
+  --theme-soft: #F3E8FF;
+  --theme-ring: #7E22CE;
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(15, 23, 42, 0.08);
+  --glass-shadow: 0 8px 30px -4px rgba(15, 23, 42, 0.06);
+  --chrome-lilac: rgba(15, 23, 42, 0.08);
 }
 
-/* 2. Forest Sage (Image 4: #0F2A1D, #375534, #6B9071, #AEC3B0, #E3EED4) */
+/* 2. Forest Sage (Studio Canvas) */
 [data-theme="forest_sage"],
 [data-theme="forest-sage"],
 [data-theme="sage"],
 [data-theme="forest"] {
-  --theme-primary: #375534;
-  --theme-accent: #6B9071;
-  --theme-bg-tint: #E3EED4;
-  --theme-page-bg: #E3EED4;
+  --theme-primary: #059669;
+  --theme-accent: #10B981;
+  --theme-bg-tint: #ECFDF5;
+  --theme-page-bg: #F8FAFC;
   --theme-card-bg: #ffffff;
-  --theme-border: #AEC3B0;
-  --theme-text-primary: #0F2A1D;
-  --theme-text-secondary: #375534;
-  --theme-dark: #0F2A1D;
-  --theme-soft: #AEC3B0;
-  --theme-ring: #6B9071;
+  --theme-border: #E2E8F0;
+  --theme-text-primary: #0F172A;
+  --theme-text-secondary: #475569;
+  --theme-dark: #064E3B;
+  --theme-soft: #D1FAE5;
+  --theme-ring: #059669;
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(15, 23, 42, 0.08);
+  --glass-shadow: 0 8px 30px -4px rgba(15, 23, 42, 0.06);
+  --chrome-lilac: rgba(15, 23, 42, 0.08);
 }
 
-/* 3. Royal Purple (Image 2: #49225B, #6E3482, #A56ABD, #E7DBEF, #F5EBFA) */
+/* 3. Royal Purple (Studio Canvas) */
 [data-theme="royal_purple"],
 [data-theme="royal-purple"],
 [data-theme="purple"] {
-  --theme-primary: #6E3482;
-  --theme-accent: #A56ABD;
-  --theme-bg-tint: #F5EBFA;
-  --theme-page-bg: #F5EBFA;
+  --theme-primary: #6D28D9;
+  --theme-accent: #8B5CF6;
+  --theme-bg-tint: #F5F3FF;
+  --theme-page-bg: #F8FAFC;
   --theme-card-bg: #ffffff;
-  --theme-border: #E7DBEF;
-  --theme-text-primary: #49225B;
-  --theme-text-secondary: #6E3482;
-  --theme-dark: #49225B;
-  --theme-soft: #E7DBEF;
-  --theme-ring: #A56ABD;
+  --theme-border: #E2E8F0;
+  --theme-text-primary: #0F172A;
+  --theme-text-secondary: #475569;
+  --theme-dark: #2E1065;
+  --theme-soft: #EDE9FE;
+  --theme-ring: #6D28D9;
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(15, 23, 42, 0.08);
+  --glass-shadow: 0 8px 30px -4px rgba(15, 23, 42, 0.06);
+  --chrome-lilac: rgba(15, 23, 42, 0.08);
 }
 
-/* 4. Deep Ocean (Image 3: #021024, #052659, #5483B3, #7DA0CA, #C1E8FF) */
+/* 4. Deep Ocean (Studio Canvas) */
 [data-theme="deep_ocean"],
 [data-theme="deep-ocean"],
 [data-theme="ocean"] {
-  --theme-primary: #052659;
-  --theme-accent: #5483B3;
-  --theme-bg-tint: #C1E8FF;
-  --theme-page-bg: #C1E8FF;
+  --theme-primary: #0284C7;
+  --theme-accent: #0EA5E9;
+  --theme-bg-tint: #F0F9FF;
+  --theme-page-bg: #F8FAFC;
   --theme-card-bg: #ffffff;
-  --theme-border: #7DA0CA;
-  --theme-text-primary: #021024;
-  --theme-text-secondary: #052659;
-  --theme-dark: #021024;
-  --theme-soft: #7DA0CA;
-  --theme-ring: #5483B3;
+  --theme-border: #E2E8F0;
+  --theme-text-primary: #0F172A;
+  --theme-text-secondary: #475569;
+  --theme-dark: #0C4A6E;
+  --theme-soft: #E0F2FE;
+  --theme-ring: #0284C7;
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(15, 23, 42, 0.08);
+  --glass-shadow: 0 8px 30px -4px rgba(15, 23, 42, 0.06);
+  --chrome-lilac: rgba(15, 23, 42, 0.08);
 }
 
-/* 5. Azure Sky (Image 5: #AED5F5, #367ADF, #4FACE5, #394988, #353A4C) */
+/* 5. Azure Sky (Studio Canvas) */
 [data-theme="azure_sky"],
 [data-theme="azure-sky"],
 [data-theme="azure"] {
-  --theme-primary: #367ADF;
-  --theme-accent: #4FACE5;
-  --theme-bg-tint: #AED5F5;
-  --theme-page-bg: #AED5F5;
+  --theme-primary: #2563EB;
+  --theme-accent: #3B82F6;
+  --theme-bg-tint: #EFF6FF;
+  --theme-page-bg: #F8FAFC;
   --theme-card-bg: #ffffff;
-  --theme-border: #7EBDF0;
-  --theme-text-primary: #353A4C;
-  --theme-text-secondary: #367ADF;
-  --theme-dark: #353A4C;
-  --theme-soft: #AED5F5;
-  --theme-ring: #4FACE5;
+  --theme-border: #E2E8F0;
+  --theme-text-primary: #0F172A;
+  --theme-text-secondary: #475569;
+  --theme-dark: #1E3A8A;
+  --theme-soft: #DBEAFE;
+  --theme-ring: #2563EB;
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(15, 23, 42, 0.08);
+  --glass-shadow: 0 8px 30px -4px rgba(15, 23, 42, 0.06);
+  --chrome-lilac: rgba(15, 23, 42, 0.08);
 }
 
-/* 6. Midnight Dark — Full Dark Mode */
+/* 6. Midnight Dark — Developer Obsidian Pro */
 [data-theme="midnight_dark"],
 [data-theme="midnight-dark"],
 [data-theme="midnight"],
 .dark-theme-mode {
   color-scheme: dark;
-  --theme-primary: #7F77DD;
-  --theme-accent: #9F99EC;
-  --theme-bg-tint: #242238;
-  --theme-page-bg: #121212;
-  --theme-card-bg: #1a1a1a;
-  --theme-border: #333333;
-  --theme-text-primary: #f0f0f0;
-  --theme-text-secondary: #a0a0a0;
-  --theme-dark: #0d0d0d;
-  --theme-soft: #333333;
-  --theme-ring: #7F77DD;
+  --theme-primary: #6366F1;
+  --theme-accent: #8B5CF6;
+  --theme-bg-tint: #1E293B;
+  --theme-page-bg: #090D16;
+  --theme-card-bg: #111827;
+  --theme-border: rgba(255, 255, 255, 0.08);
+  --theme-text-primary: #F8FAFC;
+  --theme-text-secondary: #94A3B8;
+  --theme-dark: #05070C;
+  --theme-soft: #1E293B;
+  --theme-ring: #6366F1;
+  --glow-primary: rgba(99, 102, 241, 0.25);
+  --glow-accent: rgba(139, 92, 246, 0.25);
+  --glow-secondary: rgba(59, 130, 246, 0.2);
+  --glass-bg: rgba(17, 24, 39, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.65);
+  --chrome-lilac: rgba(255, 255, 255, 0.08);
+  --paper: #090D16;
+  --ink: #F8FAFC;
 }
 
 /* ============================================================= */
-/* Immersive App-Wide Background & Surface Coloring              */
+/* Immersive App-Wide Canvas & Surface Conditioning              */
 /* ============================================================= */
 
 html {
@@ -152,39 +198,17 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Light Theme Surface & Border Tinting */
+/* Studio Light Mode Surface Shells */
 [data-theme]:not([data-theme="midnight_dark"]):not([data-theme="midnight-dark"]):not(.dark-theme-mode) aside {
-  background-color: rgba(255, 255, 255, 0.88) !important;
-  backdrop-filter: blur(16px) !important;
-  border-color: var(--theme-border) !important;
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(20px) !important;
+  border-color: #E2E8F0 !important;
 }
 
 [data-theme]:not([data-theme="midnight_dark"]):not([data-theme="midnight-dark"]):not(.dark-theme-mode) header {
-  background-color: rgba(255, 255, 255, 0.88) !important;
-  backdrop-filter: blur(16px) !important;
-  border-color: var(--theme-border) !important;
-}
-
-[data-theme]:not([data-theme="midnight_dark"]):not([data-theme="midnight-dark"]):not(.dark-theme-mode) .border-slate-200,
-[data-theme]:not([data-theme="midnight_dark"]):not([data-theme="midnight-dark"]):not(.dark-theme-mode) .border-slate-100 {
-  border-color: var(--theme-border) !important;
-}
-
-/* Cards retain crisp white contrast with theme-tinted borders & shadows */
-[data-theme]:not([data-theme="midnight_dark"]):not([data-theme="midnight-dark"]):not(.dark-theme-mode) .bg-white {
-  border-color: var(--theme-border) !important;
-  box-shadow: 0 4px 20px -2px color-mix(in srgb, var(--theme-primary) 14%, transparent) !important;
-}
-
-/* Inner panels, search inputs, stat boxes, tags use the light tint */
-[data-theme]:not([data-theme="midnight_dark"]):not([data-theme="midnight-dark"]):not(.dark-theme-mode) .bg-slate-50 {
-  background-color: color-mix(in srgb, var(--theme-bg-tint) 45%, #ffffff 55%) !important;
-  border-color: var(--theme-border) !important;
-}
-
-[data-theme]:not([data-theme="midnight_dark"]):not([data-theme="midnight-dark"]):not(.dark-theme-mode) .bg-slate-100 {
-  background-color: color-mix(in srgb, var(--theme-bg-tint) 65%, #ffffff 35%) !important;
-  border-color: var(--theme-border) !important;
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(20px) !important;
+  border-color: #E2E8F0 !important;
 }
 
 /* ============================================================= */
@@ -300,28 +324,29 @@ body {
 }
 
 /* ============================================================= */
-/* Midnight Dark Surface & Typography Overrides                  */
+/* Obsidian Midnight Pro Surface & Typography Overrides          */
 /* ============================================================= */
 
 [data-theme="midnight_dark"] .bg-white,
 [data-theme="midnight-dark"] .bg-white,
 .dark-theme-mode .bg-white {
-  background-color: var(--theme-card-bg) !important;
-  color: var(--theme-text-primary) !important;
+  background-color: #111827 !important;
+  color: #F8FAFC !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 [data-theme="midnight_dark"] .bg-slate-50,
 [data-theme="midnight-dark"] .bg-slate-50,
 .dark-theme-mode .bg-slate-50 {
-  background-color: #161616 !important;
-  border-color: var(--theme-border) !important;
+  background-color: #0B0F19 !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
 }
 
 [data-theme="midnight_dark"] .bg-slate-100,
 [data-theme="midnight-dark"] .bg-slate-100,
 .dark-theme-mode .bg-slate-100 {
-  background-color: #202020 !important;
-  border-color: var(--theme-border) !important;
+  background-color: #162032 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 [data-theme="midnight_dark"] .border-slate-200,
@@ -330,13 +355,13 @@ body {
 [data-theme="midnight-dark"] .border-slate-100,
 .dark-theme-mode .border-slate-200,
 .dark-theme-mode .border-slate-100 {
-  border-color: var(--theme-border) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 [data-theme="midnight_dark"] .text-slate-900,
 [data-theme="midnight-dark"] .text-slate-900,
 .dark-theme-mode .text-slate-900 {
-  color: var(--theme-text-primary) !important;
+  color: #F8FAFC !important;
 }
 
 [data-theme="midnight_dark"] .text-slate-800,
@@ -345,7 +370,7 @@ body {
 [data-theme="midnight-dark"] .text-slate-700,
 .dark-theme-mode .text-slate-800,
 .dark-theme-mode .text-slate-700 {
-  color: #e2e8f0 !important;
+  color: #E2E8F0 !important;
 }
 
 [data-theme="midnight_dark"] .text-slate-600,
@@ -357,21 +382,23 @@ body {
 .dark-theme-mode .text-slate-600,
 .dark-theme-mode .text-slate-500,
 .dark-theme-mode .text-slate-400 {
-  color: var(--theme-text-secondary) !important;
+  color: #94A3B8 !important;
 }
 
 [data-theme="midnight_dark"] aside,
 [data-theme="midnight-dark"] aside,
 .dark-theme-mode aside {
-  background-color: #141414 !important;
-  border-color: var(--theme-border) !important;
+  background-color: rgba(11, 15, 25, 0.92) !important;
+  backdrop-filter: blur(20px) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 [data-theme="midnight_dark"] header,
 [data-theme="midnight-dark"] header,
 .dark-theme-mode header {
-  background-color: rgba(20, 20, 20, 0.95) !important;
-  border-color: var(--theme-border) !important;
+  background-color: rgba(9, 13, 22, 0.88) !important;
+  backdrop-filter: blur(20px) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 [data-theme="midnight_dark"] input,
@@ -383,9 +410,9 @@ body {
 .dark-theme-mode input,
 .dark-theme-mode textarea,
 .dark-theme-mode select {
-  background-color: #181818 !important;
-  border-color: var(--theme-border) !important;
-  color: var(--theme-text-primary) !important;
+  background-color: rgba(17, 24, 39, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #F8FAFC !important;
 }
 
 * {
@@ -585,6 +612,183 @@ main,
   transform: scale(0.97);
 }
 
+/* ============================================================= */
+/* Modern Glassmorphism, Glow & Micro-interaction System         */
+/* ============================================================= */
+
+/* Ambient Subtle Background Mesh */
+.bg-mesh-glow {
+  background-image: 
+    radial-gradient(at 15% 15%, color-mix(in srgb, var(--theme-primary) 12%, transparent) 0px, transparent 45%),
+    radial-gradient(at 85% 85%, color-mix(in srgb, var(--theme-accent) 10%, transparent) 0px, transparent 50%),
+    radial-gradient(at 50% 50%, color-mix(in srgb, var(--glow-secondary) 8%, transparent) 0px, transparent 65%);
+}
+
+.dark-theme-mode .bg-mesh-glow {
+  background-image: 
+    radial-gradient(at 15% 15%, rgba(124, 58, 237, 0.15) 0px, transparent 50%),
+    radial-gradient(at 85% 85%, rgba(59, 130, 246, 0.12) 0px, transparent 50%),
+    radial-gradient(at 50% 10%, rgba(168, 85, 247, 0.1) 0px, transparent 55%);
+}
+
+/* ============================================================= */
+/* Y2K Editorial Typography & Layout Utilities                   */
+/* ============================================================= */
+
+.font-editorial,
+.font-serif {
+  font-family: var(--font-editorial);
+  font-optical-sizing: auto;
+}
+
+.tracking-y2k {
+  letter-spacing: -0.015em;
+}
+
+/* Hairline Dividers (1px, Crisp Subtle Border) */
+.hairline-divider {
+  height: 1px;
+  background-color: var(--glass-border);
+  border: none;
+  opacity: 0.85;
+  margin: 0;
+}
+
+/* Editorial Pull-Quote Callout */
+.editorial-pull-quote {
+  position: relative;
+  border-left: 2px solid var(--theme-primary);
+  padding-left: 1.25rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+/* Editorial Shimmer for Pre-Action Thinking States */
+@keyframes editorialShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.editorial-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(99, 102, 241, 0.08) 25%,
+    rgba(99, 102, 241, 0.28) 50%,
+    rgba(99, 102, 241, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: editorialShimmer 1.8s ease-in-out infinite;
+}
+
+/* Precision Glassmorphic Surfaces — Apple / Linear Grade */
+.glass-stat-card {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.35);
+  border-color: color-mix(in srgb, var(--theme-primary) 50%, var(--glass-border));
+}
+
+/* Button Fill-Sweep Interaction */
+.btn-fill-sweep {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  transition: color 280ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 150ms ease,
+              box-shadow 250ms ease;
+}
+
+.btn-fill-sweep::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--theme-primary), var(--theme-accent));
+  z-index: -1;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-fill-sweep:hover::before {
+  transform: scaleX(1);
+}
+
+.btn-fill-sweep:hover {
+  color: #ffffff !important;
+}
+
+.btn-fill-sweep:active {
+  transform: scale(0.97);
+}
+
+/* Rotating Conic Gradient for Hero "Ask Flux" CTA */
+@keyframes spinConic {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-conic {
+  animation: spinConic 4s linear infinite;
+}
+
+@keyframes heroPulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 20px -2px var(--glow-primary), 0 8px 24px -4px var(--glow-accent);
+  }
+  50% {
+    box-shadow: 0 0 32px 4px var(--glow-primary), 0 12px 36px 2px var(--glow-accent);
+  }
+}
+
+.hero-cta-glow {
+  animation: heroPulseGlow 3s ease-in-out infinite;
+}
+
+/* Gamified Level Badge Glow */
+@keyframes badgeGlow {
+  0%, 100% {
+    box-shadow: 0 0 8px 1px var(--glow-primary);
+  }
+  50% {
+    box-shadow: 0 0 16px 3px var(--glow-accent);
+  }
+}
+
+.badge-glow-pulse {
+  animation: badgeGlow 2.5s ease-in-out infinite;
+}
+
+/* Keyboard Focus Ring Enhancements */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--theme-ring) !important;
+  outline-offset: 2px !important;
+}
+
 /* 10. Respect OS Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
@@ -592,5 +796,10 @@ main,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .animate-spin-conic,
+  .hero-cta-glow,
+  .badge-glow-pulse {
+    animation: none !important;
   }
 }

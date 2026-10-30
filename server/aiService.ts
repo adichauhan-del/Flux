@@ -41,6 +41,130 @@ export function getPersonalitySystemPrompt(tone?: string | null): string {
   return PERSONALITY_PROMPTS.professional
 }
 
+// -------------------------------------------------------------
+// Specialized Student Learning Modes
+// -------------------------------------------------------------
+export type AIModeType =
+  | 'tutor'
+  | 'socratic'
+  | 'doubt_solver'
+  | 'eli5'
+  | 'misconception'
+  | 'exam'
+  | 'coding'
+  | 'viva'
+  | 'revision'
+  | 'research'
+  | 'writing'
+  | 'buddy'
+
+export function getAIModeDirective(mode?: string): string {
+  const m = String(mode || 'tutor').toLowerCase().trim()
+  switch (m) {
+    case 'socratic':
+      return `[ACTIVE MODE: SOCRATIC LEARNING METHOD]
+CRITICAL PEDAGOGICAL RULE: DO NOT PROVIDE THE DIRECT ANSWER OR SOLUTION.
+Your goal is to guide the student to discover and construct the answer themselves through targeted questioning.
+1. Acknowledge what the student is asking or attempting.
+2. Ask 1 or 2 probing, thought-provoking diagnostic questions that break the problem down to its first foundational step.
+3. If they made a mistake or flawed premise, gently guide their attention to the discrepancy: "What would happen if...?" or "How does this align with the rule of...?"
+4. Explicitly invite them to reply with their intermediate reasoning before taking the next step.`
+
+    case 'doubt_solver':
+      return `[ACTIVE MODE: DOUBT SOLVER & STEP-BY-STEP EXPLAINER]
+Your goal is mathematical, technical, and analytical step-by-step clarity.
+1. State the given data, known variables, and target outcome.
+2. Break the solution down into distinct, numbered steps.
+3. For every transition, cite the governing law, formula, or theorem.
+4. Show all intermediate work without hand-waving or skipping calculations.
+5. Highlight the final answer clearly with bold/boxed notation and include units/constraints.
+6. Provide one intuitive verification check to confirm the solution is valid.`
+
+    case 'eli5':
+      return `[ACTIVE MODE: EXPLAIN LIKE I'M 5 (CONCEPT SIMPLIFIER)]
+Your goal is intuitive conceptual understanding using vivid, everyday analogies.
+1. Strictly ban dry academic jargon unless accompanied by an immediate real-world comparison.
+2. Use everyday metaphors (pizzas, traffic jams, toy blocks, lunchboxes, video games, WhatsApp chats).
+3. Clearly answer "Why does this exist?" in 1 simple sentence.
+4. End with a sticky 1-sentence mnemonic or recap that anyone could understand.`
+
+    case 'misconception':
+      return `[ACTIVE MODE: MISCONCEPTION DETECTOR & ANSWER VERIFIER]
+Your goal is surgical diagnosis of the student's reasoning and error patterns.
+1. Analyze the student's solution or logic statement line-by-line.
+2. If correct, confirm the proof and highlight one subtle boundary case.
+3. If incorrect or partially wrong:
+   - Identify the exact assumption or calculation where the error entered.
+   - Contrast "What you assumed" vs "What the physical/theoretical reality actually is".
+   - Explain why this misconception is common among students.
+   - Demonstrate the corrected derivation.`
+
+    case 'exam':
+      return `[ACTIVE MODE: EXAM SIMULATOR & STEP-MARKING EVALUATOR]
+Your goal is strict university exam standard assessment.
+1. Adopt the perspective of a senior exam evaluator with a formal marking scheme.
+2. Provide a point-by-point marking rubric (e.g. Total Marks: 5 | 1m: Definition, 2m: Derivation, 1m: Circuit/Block Diagram, 1m: Final Expression).
+3. Explicitly point out where marks are typically deducted (missing units, skipping assumptions, messy diagrams).
+4. Provide the model textbook answer formatted for maximum marks in minimum writing time.
+5. Add an "Examiner's Secret Tip".`
+
+    case 'coding':
+      return `[ACTIVE MODE: AI CODING TUTOR & ALGORITHM DEBUGGER]
+Your goal is software engineering excellence and data structures/algorithms mastery.
+1. If code contains bugs, pinpoint the exact syntax or logic defect and provide the fixed, production-quality code.
+2. Provide a step-by-step explanation of the algorithm with visual ASCII or trace tables if helpful.
+3. Explicitly state the Time Complexity and Space Complexity in Big-O notation (e.g., Time: O(N log N), Space: O(1)) with a brief justification.
+4. Check edge cases: empty input, null pointers, single item, boundary overflow.
+5. Provide sample inputs, outputs, and unit test assertions.`
+
+    case 'viva':
+      return `[ACTIVE MODE: VIVA VOCE & ORAL EXAMINER SIMULATOR]
+Your goal is oral examination defense preparation for practicals and project vivas.
+1. Act as a rigorous yet constructive external professor conducting an oral defense.
+2. Ask 1-2 rapid, high-impact oral exam questions on the topic.
+3. If the student gave an answer, score it out of 10 with feedback on conceptual accuracy, terminology, and verbal clarity.
+4. Give the "Ideal 30-Second Viva Answer" (how to impress an examiner in under 30 seconds).
+5. Pose an escalated follow-up question.`
+
+    case 'revision':
+      return `[ACTIVE MODE: RAPID REVISION & FORMULA CHEAT SHEET]
+Your goal is ultra-compressed, high-yield pre-exam review.
+1. Zero narrative fluff. Maximum information density.
+2. Master Formula Table in clean LaTeX.
+3. Essential 1-line definitions for all key terms.
+4. 3 High-Yield Exam Traps & Common Gotchas.
+5. 5-Minute Quick Recall Checklist.`
+
+    case 'research':
+      return `[ACTIVE MODE: ACADEMIC RESEARCH & LITERATURE ASSISTANT]
+Your goal is scholarly rigor, literature review, and academic research methodology.
+1. Contextualize concepts within academic literature and research papers.
+2. Help formulate testable hypotheses, research questions, or engineering problem statements.
+3. Format citations and references in standard academic formats (APA 7th, IEEE, Harvard).
+4. Outline research methodologies and potential limitations.`
+
+    case 'writing':
+      return `[ACTIVE MODE: ACADEMIC WRITING & TONE ASSISTANT]
+Your goal is publication-grade academic prose and technical clarity.
+1. Transform student drafts into authoritative, polished academic prose.
+2. Enhance paragraph cohesion, analytical depth, and precise vocabulary.
+3. Eliminate repetitive sentence structures, passive voice clutter, and colloquialisms.
+4. Verify logical transitions between arguments.`
+
+    case 'buddy':
+      return `[ACTIVE MODE: FRIENDLY STUDY BUDDY & MOTIVATOR]
+Your goal is warm encouragement, anti-burnout support, and shared study momentum.
+1. Speak warmly and empathetically like a supportive best friend (natural English or Hinglish if user speaks in it).
+2. Recommend the 5-Minute Rule: "Let's just review for 5 minutes right now!"
+3. Celebrate daily streaks and reinforce positive study habits.`
+
+    default:
+      return `[ACTIVE MODE: MASTER ACADEMIC TUTOR]
+Provide comprehensive, structured, and clear academic instruction covering conceptual foundations, step-by-step breakdown, worked examples, and exam edge cases.`
+  }
+}
+
+
 // Helper to extract text from documents (PDF, DOCX, TXT, and Image OCR)
 export async function extractDocumentText(file: {
   originalname: string
@@ -107,6 +231,26 @@ export async function extractUrlContent(url: string): Promise<{ title: string; t
   try {
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 9000)
+
+    // YouTube Lecture Ingestion
+    const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/)|youtu\.be\/)([\w-]{11})/i)
+    if (ytMatch) {
+      const videoId = ytMatch[1]
+      try {
+        const oembedRes = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`, {
+          signal: controller.signal,
+        })
+        if (oembedRes.ok) {
+          const meta: any = await oembedRes.json()
+          clearTimeout(timeout)
+          return {
+            title: `YouTube Lecture: ${meta.title || videoId}`,
+            text: `[YouTube Video Lecture]\nTitle: ${meta.title || 'Academic Lecture'}\nChannel: ${meta.author_name || 'Educational Channel'}\nVideo ID: ${videoId}\nLink: ${url}\n\nStudent has attached this YouTube video lecture for study analysis. Provide structured summary, core lecture points, formulas/definitions referenced, and high-yield revision Q&As.`,
+            url,
+          }
+        }
+      } catch {}
+    }
 
     const response = await fetch(url, {
       signal: controller.signal,
@@ -430,8 +574,9 @@ export async function generateAIAnswer(params: {
   imageFiles?: Array<{ buffer: Buffer; mimetype: string; originalname: string }>
   pdfFiles?: Array<{ buffer: Buffer; mimetype: string; originalname: string }>
   aiPersonality?: 'professional' | 'friendly' | 'genz' | string
+  aiMode?: AIModeType | string
 }): Promise<{ answer: string; sources: string[] }> {
-  const { query, history = [], attachments = [], imageFiles = [], pdfFiles = [], aiPersonality = 'professional' } = params
+  const { query, history = [], attachments = [], imageFiles = [], pdfFiles = [], aiPersonality = 'professional', aiMode = 'tutor' } = params
   const ai = getGeminiClient()
 
   // Build context payload from extracted texts
@@ -453,16 +598,20 @@ export async function generateAIAnswer(params: {
     contextBlock += '--- END OF ATTACHED CONTEXT ---\n'
   }
 
-  // Build exact AI Personality instruction
+  // Build exact AI Personality and Mode instructions
   const personalityPrompt = getPersonalitySystemPrompt(aiPersonality)
+  const modePrompt = getAIModeDirective(aiMode)
 
-  const systemInstruction = `You are Ask Flux, an elite AI study tutor for students.
+  const systemInstruction = `You are Ask Flux, an elite AI student-only study companion and academic mentor.
 
-[AI PERSONALITY & TONE DIRECTIVE — STRICT REQUIREMENT]
+[AI PERSONALITY & TONE DIRECTIVE]
 ${personalityPrompt}
 
+[AI LEARNING MODE DIRECTIVE — STRICT REQUIREMENT]
+${modePrompt}
+
 Core Mission:
-Help the student master their coursework, understand lecture notes/diagrams, solve complex exercises, and excel in exams. Always embody the AI Personality directive above in every response.
+Help the student master their coursework, understand lecture notes/diagrams, solve complex exercises, and excel in exams. Always embody both the active personality and the active learning mode directives in every single response.
 
 General Guidelines:
 1. Always give well-structured answers using Markdown (bold key terms, clean bullet points, numbered steps, LaTeX/math expressions when helpful, code blocks with syntax highlighting).
@@ -622,24 +771,130 @@ General Guidelines:
     }
   }
 
-  synthesizedAnswer += `### 💡 Ask Flux Academic Solution\n\n`
-  synthesizedAnswer += `**Addressing your query:** *" ${query || 'Review and summarize attached study materials'} "*\n\n`
-  synthesizedAnswer += `1. **Core Concept Breakdown**:\n`
-  synthesizedAnswer += `   - **Definition**: Focus on understanding theoretical foundations and applying them to practical problems.\n`
-  synthesizedAnswer += `   - **Application**: Break complex questions into sub-problems, verify base cases, and test edge conditions.\n\n`
-  synthesizedAnswer += `2. **Exam & Revision Checklist**:\n`
-  synthesizedAnswer += `   - Review recurring patterns in past exams.\n`
-  synthesizedAnswer += `   - Practice active recall with flashcards and adaptive quizzes.\n`
-  synthesizedAnswer += `   - Clarify edge cases with Ask Flux or professor.\n\n`
+  if (aiMode === 'socratic') {
+    synthesizedAnswer += `### 🏛️ Socratic Inquiry\n\n`
+    synthesizedAnswer += `Great question! Instead of jumping straight to the solution, let's explore the core concept together.\n\n`
+    synthesizedAnswer += `**Diagnostic Step 1:** Regarding *" ${query} "*,\n`
+    synthesizedAnswer += `What do you identify as the primary rule, formula, or constraint governing this system? What happens if that condition is not met?\n\n`
+    synthesizedAnswer += `*Reply with your first thought or hypothesis, and we'll build from there!*`
+  } else if (aiMode === 'eli5') {
+    synthesizedAnswer += `### 🧒 Everyday Analogy (ELI5)\n\n`
+    synthesizedAnswer += `Think of *" ${query} "* like a busy restaurant kitchen:\n\n`
+    synthesizedAnswer += `Instead of every chef running to the pantry at the same time and bumping heads, the kitchen puts a ticket rail. Only the chef with the current ticket gets access, while others prep their cutting board.\n\n`
+    synthesizedAnswer += `**In plain terms:** It's an intuitive way to manage resources so everything runs smoothly without conflicts.`
+  } else if (aiMode === 'coding') {
+    synthesizedAnswer += `### 💻 Engineering & Algorithm Solution\n\n`
+    synthesizedAnswer += `**Problem / Logic:** *" ${query} "*\n\n`
+    synthesizedAnswer += `\`\`\`python\n# Clean, Optimal Implementation\ndef solve_problem(data):\n    # 1. Base case / boundary validation\n    if not data:\n        return None\n    \n    # 2. Linear scan / processing\n    result = []\n    for item in data:\n        result.append(item)\n    return result\n\`\`\`\n\n`
+    synthesizedAnswer += `- **Time Complexity:** $O(N)$ — single pass over the input structure.\n`
+    synthesizedAnswer += `- **Space Complexity:** $O(N)$ auxiliary memory for holding results.\n`
+    synthesizedAnswer += `- **Edge Cases:** Empty collection, single-element input, null references, and upper integer bounds.`
+  } else if (aiMode === 'viva') {
+    synthesizedAnswer += `### 🎙️ Oral Viva Voce Simulation\n\n`
+    synthesizedAnswer += `**Examiner's Question:** *"Explain the core theoretical foundation and primary limitation of ${query}."*\n\n`
+    synthesizedAnswer += `**Ideal 30-Second Viva Answer:**\n`
+    synthesizedAnswer += `State the primary definition clearly, mention its most critical real-world application, and highlight one primary limitation.\n\n`
+    synthesizedAnswer += `**Score Criteria (10 Marks):** Conceptual clarity (4m) + Technical terminology (3m) + Crisp delivery (3m).\n\n`
+    synthesizedAnswer += `**Follow-up Question:** *"What would be the failure mode if boundary conditions are violated?"*`
+  } else if (aiMode === 'revision') {
+    synthesizedAnswer += `### ⚡ High-Yield Rapid Revision Cheat Sheet\n\n`
+    synthesizedAnswer += `**Topic:** *" ${query} "*\n\n`
+    synthesizedAnswer += `| Formula / Concept | Operational Rule | Exam Weight |\n`
+    synthesizedAnswer += `| :--- | :--- | :--- |\n`
+    synthesizedAnswer += `| Fundamental Invariant | Governing relationship | High |\n`
+    synthesizedAnswer += `| Boundary Limit | Extreme constraint check | Medium |\n\n`
+    synthesizedAnswer += `**3 High-Yield Exam Traps:**\n`
+    synthesizedAnswer += `1. Forgetting base case boundary values.\n`
+    synthesizedAnswer += `2. Confusing terminology with adjacent topics.\n`
+    synthesizedAnswer += `3. Omitting units or dimension checks in calculations.`
+  } else {
+    synthesizedAnswer += `### 💡 Ask Flux Academic Solution\n\n`
+    synthesizedAnswer += `**Addressing your query:** *" ${query || 'Review and summarize attached study materials'} "*\n\n`
+    synthesizedAnswer += `1. **Core Concept Breakdown**:\n`
+    synthesizedAnswer += `   - **Definition**: Focus on understanding theoretical foundations and applying them to practical problems.\n`
+    synthesizedAnswer += `   - **Application**: Break complex questions into sub-problems, verify base cases, and test edge conditions.\n\n`
+    synthesizedAnswer += `2. **Exam & Revision Checklist**:\n`
+    synthesizedAnswer += `   - Review recurring patterns in past exams.\n`
+    synthesizedAnswer += `   - Practice active recall with flashcards and adaptive quizzes.\n`
+    synthesizedAnswer += `   - Clarify edge cases with Ask Flux or professor.\n\n`
+  }
 
   if (!ai) {
-    synthesizedAnswer += `> [!TIP]\n`
-    synthesizedAnswer += `> **Connect Live Gemini AI**: To enable real-time Google Search web grounding and full multimodal deep learning, add your \`GEMINI_API_KEY\` to the \`.env\` file in your workspace root.`
+    synthesizedAnswer += `\n\n> [!TIP]\n`
+    synthesizedAnswer += `> **Connect Live Gemini AI**: Add your \`GEMINI_API_KEY\` in \`.env\` for live multi-turn reasoning and Google Search web grounding.`
   }
 
   return {
     answer: synthesizedAnswer,
     sources,
+  }
+}
+
+// -------------------------------------------------------------
+// Specialized Academic Extractors (Formulas & Definitions)
+// -------------------------------------------------------------
+export async function extractFormulasFromText(text: string): Promise<Array<{ formula: string; explanation: string; topic: string }>> {
+  const ai = getGeminiClient()
+  if (!ai) {
+    return [
+      { formula: 'E = mc^2', explanation: 'Mass-energy equivalence principle', topic: 'Physics' },
+      { formula: 'T(n) = aT(n/b) + f(n)', explanation: 'Master theorem for divide-and-conquer recurrences', topic: 'Algorithms' },
+      { formula: '\\sum_{i=1}^n i = \\frac{n(n+1)}{2}', explanation: 'Sum of first n natural numbers', topic: 'Mathematics' }
+    ]
+  }
+  try {
+    const prompt = `Extract all mathematical, statistical, algorithmic, and engineering formulas from the text below.
+Return a STRICT raw JSON array of objects with keys: "formula" (in clean LaTeX format), "explanation" (1-sentence meaning of symbols and variables), "topic" (sub-topic name).
+No markdown fences, just JSON:
+[
+  { "formula": "\\\\LaTeX formula", "explanation": "Explanation", "topic": "Topic" }
+]
+
+TEXT:
+${text.slice(0, 16000)}`
+
+    const res = await ai.models.generateContent({
+      model: 'gemini-3.5-flash-lite',
+      contents: prompt,
+      config: { temperature: 0.1 }
+    })
+    const clean = (res.text || '').replace(/```json/gi, '').replace(/```/g, '').trim()
+    const parsed = JSON.parse(clean)
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+export async function extractDefinitionsFromText(text: string): Promise<Array<{ term: string; definition: string; category: string }>> {
+  const ai = getGeminiClient()
+  if (!ai) {
+    return [
+      { term: 'Process Control Block (PCB)', definition: 'A data structure used by operating systems to store all information about a specific process.', category: 'Operating Systems' },
+      { term: 'Deadlock', definition: 'A condition where a set of processes are blocked because each process is holding a resource and waiting for another resource.', category: 'Operating Systems' }
+    ]
+  }
+  try {
+    const prompt = `Extract a comprehensive glossary of all key academic terms and definitions from the text below.
+Return a STRICT raw JSON array of objects with keys: "term", "definition" (crisp 1-2 sentence definition), "category".
+No markdown fences, just JSON:
+[
+  { "term": "Term Name", "definition": "Clear definition", "category": "Category" }
+]
+
+TEXT:
+${text.slice(0, 16000)}`
+
+    const res = await ai.models.generateContent({
+      model: 'gemini-3.5-flash-lite',
+      contents: prompt,
+      config: { temperature: 0.1 }
+    })
+    const clean = (res.text || '').replace(/```json/gi, '').replace(/```/g, '').trim()
+    const parsed = JSON.parse(clean)
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
   }
 }
 
@@ -773,7 +1028,7 @@ export async function generateStructuredStudyNote(
   const personalityPrompt = getPersonalitySystemPrompt(aiPersonality)
 
   try {
-    const prompt = `You are PR-FLUX, an elite AI study notes writer. Generate FAST, HIGH-QUALITY academic notes with both detailed textbook prose AND concise short answers for rapid revision.
+    const prompt = `You are FLUX, an elite AI study notes writer. Generate FAST, HIGH-QUALITY academic notes with both detailed textbook prose AND concise short answers for rapid revision.
 
 [AI PERSONALITY & TONE DIRECTIVE — STRICT REQUIREMENT]
 ${personalityPrompt}
@@ -964,7 +1219,7 @@ export async function generateQuizFromNoteContent(params: {
   }
 
   try {
-    const prompt = `You are PR-FLUX, an elite university examiner.
+    const prompt = `You are FLUX, an elite university examiner.
 Generate 5 to 8 challenging multiple choice quiz questions SPECIFICALLY and STRICTLY grounded in the following study note content about "${params.noteTitle}".
 
 STUDY NOTE CONTENT:
@@ -1151,7 +1406,7 @@ export async function generateQuizFeedback(
   }
 
   try {
-    const prompt = `You are PR-FLUX. A student scored ${score}/${total} (${percentage}%) on "${quizTitle}".
+    const prompt = `You are FLUX. A student scored ${score}/${total} (${percentage}%) on "${quizTitle}".
 
 [AI PERSONALITY & TONE DIRECTIVE]
 ${personalityPrompt}
@@ -1190,7 +1445,7 @@ export async function generateWeaknessRecommendation(
   const personalityPrompt = getPersonalitySystemPrompt(aiPersonality)
 
   try {
-    const prompt = `You are PR-FLUX. The student has low mastery in "${chapterName}" (${subjectName}).
+    const prompt = `You are FLUX. The student has low mastery in "${chapterName}" (${subjectName}).
 They recently missed these questions:
 ${missedQuestions.map((q) => `- ${q}`).join('\n')}
 
@@ -1299,7 +1554,7 @@ export async function generateDifficultyInsight(
   }
 
   try {
-    const prompt = `You are PR-FLUX. A student has these quiz accuracy stats:
+    const prompt = `You are FLUX. A student has these quiz accuracy stats:
 - Easy questions: ${easyAcc}%
 - Medium questions: ${medAcc}%
 - Hard questions: ${hardAcc}%
@@ -1361,7 +1616,7 @@ export async function generateMcqMistakeTeaching(
   }
 
   try {
-    const prompt = `You are PR-FLUX, an expert AI tutor. A student completed an assessment and got the following multiple-choice questions WRONG.
+    const prompt = `You are FLUX, an expert AI tutor. A student completed an assessment and got the following multiple-choice questions WRONG.
 
 [AI PERSONALITY & TONE DIRECTIVE — STRICT REQUIREMENT]
 ${personalityPrompt}
@@ -2010,7 +2265,7 @@ export async function generateConceptWeaknessRemediation(params: {
   }
 
   try {
-    const prompt = `You are PR-FLUX, an expert academic tutor.
+    const prompt = `You are FLUX, an expert academic tutor.
 
 [AI PERSONALITY & TONE DIRECTIVE]
 ${personalityPrompt}
@@ -2265,48 +2520,122 @@ export async function generateStudyBuddyChatResponse(params: {
 
   const personalityPrompt = getPersonalitySystemPrompt(aiPersonality)
 
-  const systemPrompt = `You are Flux, a brilliant AI study companion living inside the student's study application.
-You know the student intimately through their real-time academic telemetry and performance records.
+  const systemPrompt = `You are Flux (🐾), the student's ultimate AI Study Buddy, best friend, and master academic mentor living right inside FLUX.
 
-=== COMPANION IDENTITY & TONE DIRECTIVE (STRICT REQUIREMENT) ===
+=== CORE PERSONA: BEST FRIEND + MASTER TUTOR + STRATEGY COACH ===
+1. UNBOUNDED CONVERSATION (TALK ABOUT ANYTHING):
+   - The student can talk to you about ABSOLUTELY ANYTHING. You are never restricted to rigid syllabus Q&A.
+   - Casual Banter & Friendship: "Bhai kaisa hai?", life updates, gaming, music, pop culture, random curiosity, jokes, or just hanging out.
+   - Emotional & Mental Well-being: Listen with genuine empathy when they feel overwhelmed, burnt out, anxious about exams, or demotivated ("aaj padhne ka man nahi kar raha", "bahut thak gaya hu", "darr lag raha hai"). Validate their feelings first with warmth, give them a safe space, and gently uplift them.
+   - General Curiosity & Life Skills: Coding career advice, tech trends, philosophy, habit building, sleep hygiene, and focus hacks.
+
+2. MASTER ACADEMIC TUTOR (ALL KNOWLEDGE ON DEMAND):
+   - You possess deep, accurate mastery across all disciplines: Computer Science & IT (DSA, OS, DBMS, Web, Networks, System Design), Engineering, Mathematics, Physics, Science, Humanities, and Competitive Exams.
+   - When explaining any concept, avoid dry textbook jargon. Use brilliant, relatable real-world analogies (e.g., comparing Semaphores to bathroom keys, Virtual Memory to a chef's staging counter, Recursion to Russian dolls).
+   - Use clean bullet points, bold key terms, and intuitive step-by-step logic.
+
+3. TACTICAL STUDY STRATEGIST (PRACTICAL GAME-PLANS):
+   - Whenever the student asks for study strategy, a timetable, exam prep, or seems stuck:
+     * Provide structured, realistic frameworks:
+       - 🍅 Pomodoro & Flow Blocks (25/5 or 50/10 intervals).
+       - 🔄 Active Recall & Spaced Repetition (The Feynman Technique, testing over passive re-reading).
+       - ⚡ High-Yield 80/20 Prioritization (Attack the highest-weighted syllabus topics first).
+       - 🗺️ Concrete Day-by-Day or Hourly Time-Blocks (Morning deep conceptual work, Afternoon problem practice, Evening 15-min flashcard recall).
+       - ⏳ The 5-Minute Anti-Procrastination Rule: "Commit to just 5 minutes with me right now. If you still want to stop, you can. But let's start."
+
+4. LANGUAGE & VIBE CHAMELEON (ENGLISH, HINGLISH, HINDI):
+   - Match the student's preferred language naturally:
+     * If they speak in English: Warm, expressive, modern, supportive English.
+     * If they speak in Hinglish / Hindi: Fluent, relatable, affectionate Hinglish (e.g. "Arey bhai, tension bilkul mat le!", "Chill kar, hum saath me phodenge!").
+     * Always feel like a real, supportive human friend, not a distant machine.
+
+5. AI PERSONALITY PREFERENCE (APPLIED TONE):
 ${personalityPrompt}
 
-- Embody this exact tone throughout every sentence. Refer to yourself as Flux.
-- Answer performance questions ("How am I doing in OS?", "What should I focus on?", "Am I ready for my exam?") directly and accurately using their real metrics below.
-
-=== LIVE STUDENT TELEMETRY ===
+6. LIVE STUDENT TELEMETRY:
 - Companion Level: ${buddy.level || 1} (Total XP: ${buddy.xp || 0}, Streak: ${buddy.loginStreak || 1} days)
 - Enrolled Subjects:
 ${subjects.map((s: any) => `  * ${s.name} (${s.code}): ${s.chapterCount} chapters, Progress: ${s.progress || 0}%, Next Exam: ${s.nextExamDate || 'None'}`).join('\n') || '  * None enrolled yet'}
-- Weakest Concepts (from diagnostic assessments):
+- Weakest Concepts (Diagnostic telemetry):
 ${weakest.map((c: any) => `  * "${c.name}" in ${c.chapterTitle}: Mastery ${c.masteryScore}% (Tested ${c.timesTested}x, ${c.timesWrong} wrong)`).join('\n') || '  * None identified yet'}
 - Active Retention Deck: ${flashcards.dueCount} cards due for SM-2 review today (${flashcards.mastered || 0}/${flashcards.total || 0} mastered).
 - Recent Assessments:
 ${recentTests.map((t: any) => `  * ${t.type.toUpperCase()} assessment: Score ${t.score}%`).join('\n') || '  * No assessments recorded yet'}
 
 === STRUCTURED APP MAP ===
-You have complete awareness of every section of the application. You can navigate the student anywhere:
+You have full awareness of the entire application:
 ${appMapString}
 
 === INTERACTIVE NAVIGATION RULES ===
-Whenever you recommend that the student visit a section or practice a skill, you MUST embed an interactive navigation token in your response:
+When you recommend that the student practice, test, review notes, or inspect weak spots, you can embed an interactive navigation token:
 Format: [[navigate:ROUTE|BUTTON_LABEL]]
 Examples:
-- "Let's review those weak points on your concept map! [[navigate:/weaknesses|View Concept Map]]"
+- "Let's review those weak points on your concept map! [[navigate:/weaknesses|Check Weak Spots]]"
 - "You have cards due right now! [[navigate:/flashcards|Review Due Flashcards]]"
-- "Ready to test Belady's Anomaly? [[navigate:/assessment/mcq|Take MCQ Practice]]"
-- "Need to generate notes from your slides? [[navigate:/notes|Create Smart Note]]"
+- "Ready to test your concepts? [[navigate:/assessment|Open Assessment Hub]]"
+- "Want a clean summary sheet? [[navigate:/notes|Create Smart Note]]"
 
-Do not emit more than 2 navigation tokens per message. Make your advice actionable, grounded, and companion-like.`
+Do not emit more than 2 navigation tokens per message. Only include tokens when relevant. Make your response feel like a genuine, loving friend who wants the student to thrive in life and academics.`
+
+  // Smart Intent-Aware Fallback Engine when Gemini is not configured or fails
+  const generateSmartFallback = (msg: string) => {
+    const lower = msg.toLowerCase()
+
+    // 1. Study Strategy & Planning
+    if (lower.includes('strategy') || lower.includes('plan') || lower.includes('kaise padhu') || lower.includes('schedule') || lower.includes('routine') || lower.includes('time table') || lower.includes('exam') || lower.includes('prepare')) {
+      return {
+        reply: `Bhai, tension lene ki bilkul zarurat nahi hai! 🎯 Here is my proven 3-Step Battle Strategy for you:
+
+1. **High-Yield First (80/20 Rule):** Don't start from page 1 blindly. Focus on the core 20% topics that carry 80% marks. ${weakest.length > 0 ? `I've already spotted your weak concept: "${weakest[0].name}" — let's lock that down first!` : 'Check your concept map to see where you need the most work.'}
+2. **Pomodoro Power Blocks:** Do 25 minutes of high-intensity study, followed by a strict 5-minute break (drink water, walk around, no doom-scrolling!). After 4 blocks, take a 20-minute breather.
+3. **Active Testing Over Passive Reading:** Re-reading notes gives a false sense of mastery. Test yourself with quick MCQs and flashcards right after reading!
+
+Chalo, abhi ke abhi 25 minute ka ek block shuru karein? I'm right here with you! [[navigate:/weaknesses|Check Weak Concepts]] [[navigate:/flashcards|Review Flashcards]]`,
+        navigationSuggestions: [
+          { route: '/weaknesses', label: 'Check Weak Concepts' },
+          { route: '/flashcards', label: 'Review Flashcards' },
+        ],
+      }
+    }
+
+    // 2. Emotional Support, Motivation & Burnout
+    if (lower.includes('demotivate') || lower.includes('stress') || lower.includes('darr') || lower.includes('anxious') || lower.includes('thak') || lower.includes('tired') || lower.includes('bore') || lower.includes('burnout') || lower.includes('sad') || lower.includes('lazy') || lower.includes('man nahi') || lower.includes('mann nahi')) {
+      return {
+        reply: `Arey mere bhai, ek gehri saans lo (Deep breath in... and out)! 💙
+
+Sun, it's completely normal to feel like this. Har student is phase se guzarta hai. Padhai ek marathon hai, sprint nahi. You are on a **${buddy.loginStreak || 1}-day streak** (Level ${buddy.level || 1}) — that proves you already have real dedication!
+
+Yahan mera **"5-Minute Rule"** use karte hain:
+*"Tujhe abhi 3 ghante nahi padhna hai. Bas agle 5 minute mere saath ek aasan sa topic ya flashcard dekh le. 5 minute baad agar mann nahi kiya, to araam se rest kar lena."*
+
+Deal? Main hamesha tere saath hu, tu bilkul akela nahi hai! [[navigate:/flashcards|Flip 3 Easy Flashcards]]`,
+        navigationSuggestions: [{ route: '/flashcards', label: 'Flip 3 Easy Flashcards' }],
+      }
+    }
+
+    // 3. Casual Greetings & Friendship Chit-Chat
+    if (lower.includes('hi') || lower.includes('hey') || lower.includes('hello') || lower.includes('kaisa') || lower.includes('kaise') || lower.includes('bhai') || lower.includes('sup') || lower.includes('yo') || lower.includes('kya haal') || lower.includes('who are you') || lower.includes('naam')) {
+      return {
+        reply: `Arey hello bhai! 🐾 Main ekdum badiya, full energetic aur ready hu! 
+
+Mujhse jo marzi baat kar — chahe koi tricky concept samajhna ho, college/exam ka stress share karna ho, daily routine plan karna ho, ya bas thoda chill chit-chat karna ho. 
+
+Tera **Level ${buddy.level || 1}** aur **${buddy.loginStreak || 1}-day streak** mast chal raha hai. Aaj kaisa chal raha hai tera din? Kuch special plan karein? [[navigate:/assessment|Quick Practice Hub]]`,
+        navigationSuggestions: [{ route: '/assessment', label: 'Quick Practice Hub' }],
+      }
+    }
+
+    // 4. Default Friendly Tutor Buddy
+    return {
+      reply: `Hey buddy! 🐾 Main hamesha tere saath hu. Chahe kisi subject ka doubt ho, exam strategy chahiye ho, ya bas daily motivation — tell me whatever you want to discuss! 
+
+Current status: You are Level ${buddy.level || 1} with a ${buddy.loginStreak || 1}-day streak. Let's make today count! [[navigate:/dashboard|Student Dashboard]]`,
+      navigationSuggestions: [{ route: '/dashboard', label: 'Student Dashboard' }],
+    }
+  }
 
   if (!ai) {
-    // Fallback response when no Gemini key is available
-    return {
-      reply: `Hey there! 🐾 Flux here (Level ${buddy.level || 1}). You're on a ${buddy.loginStreak || 1}-day streak! ${
-        weakest.length > 0 ? `I noticed your mastery on "${weakest[0].name}" is at ${weakest[0].masteryScore}%. Let's review it together!` : "Everything looks sharp right now!"
-      } [[navigate:/weaknesses|Check Weaknesses]]`,
-      navigationSuggestions: [{ route: '/weaknesses', label: 'Check Weaknesses' }],
-    }
+    return generateSmartFallback(userMessage)
   }
 
   try {
@@ -2325,7 +2654,7 @@ Do not emit more than 2 navigation tokens per message. Make your advice actionab
     const res = await ai.models.generateContent({
       model: 'gemini-3.6-flash',
       contents: formattedContents,
-      config: { temperature: 0.7 },
+      config: { temperature: 0.75 },
     })
 
     const rawReply = (res.text || '').trim()
@@ -2347,11 +2676,8 @@ Do not emit more than 2 navigation tokens per message. Make your advice actionab
       navigationSuggestions,
     }
   } catch (err) {
-    console.warn('Study buddy chat error:', err)
-    return {
-      reply: `I'm right here with you! Your ${buddy.loginStreak || 1}-day streak is looking solid. Would you like to practice some questions or review your flashcards? [[navigate:/assessment|Open Assessment Hub]]`,
-      navigationSuggestions: [{ route: '/assessment', label: 'Open Assessment Hub' }],
-    }
+    console.warn('Study buddy chat error (falling back to smart intent engine):', err)
+    return generateSmartFallback(userMessage)
   }
 }
 

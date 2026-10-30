@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
 import {
   AlertCircle,
   Bot,
@@ -10,7 +11,6 @@ import {
   Globe,
   History,
   Image as ImageIcon,
-  Loader2,
   Mic,
   Plus,
   RotateCcw,
@@ -19,6 +19,8 @@ import {
   Sparkles,
   User,
   X,
+  FolderLock,
+  Loader2,
 } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { AttachmentChip, type ClientAttachment } from './AttachmentChip'
@@ -30,6 +32,12 @@ import { VoiceRecorderButton } from './VoiceRecorderButton'
 import { FluxLogo } from './FluxLogo'
 import { useTheme } from '../../context/useTheme'
 import { PersonalizationSettingsModal } from '../settings/PersonalizationSettingsModal'
+import { getActiveUserId, api, type FluxVaultItem } from '../../lib/apiClient'
+import { ApplePdfViewer } from '../pdf/ApplePdfViewer'
+import { FluxVaultDrawer } from './FluxVaultDrawer'
+import { generateStudyReferencePdf } from '../../lib/referencePdfGenerator'
+import { ISTClockBadge } from '../common/ISTClockBadge'
+import { formatISTTime, formatISTDateTime } from '../../lib/istTime'
 
 interface Message {
   id: string
@@ -38,20 +46,72 @@ interface Message {
   attachments?: ClientAttachment[] | null
   created_at?: string
   sources?: string[]
+  aiMode?: string
 }
+
+export type AIMode =
+  | 'tutor'
+  | 'socratic'
+  | 'doubt_solver'
+  | 'eli5'
+  | 'misconception'
+  | 'exam'
+  | 'coding'
+  | 'viva'
+  | 'revision'
+  | 'research'
+  | 'writing'
+  | 'buddy'
+
+interface ModeConfig {
+  id: AIMode
+  label: string
+  icon: string
+  description: string
+  placeholder: string
+}
+
+export const AI_LEARNING_MODES: ModeConfig[] = [
+  { id: 'tutor', label: 'Tutor', icon: '🎓', description: 'Comprehensive academic instruction & derivations', placeholder: 'Ask any academic question or concept to master...' },
+  { id: 'socratic', label: 'Socratic', icon: '🏛️', description: 'Guided inquiry — Flux asks questions to help you derive it', placeholder: 'State a question or problem; Flux will guide you through diagnostic questions...' },
+  { id: 'doubt_solver', label: 'Step-by-Step', icon: '⚡', description: 'Full mathematical & technical derivations step-by-step', placeholder: 'Paste a numerical problem, equation, or complex theorem...' },
+  { id: 'eli5', label: 'ELI5', icon: '🧒', description: 'Everyday analogies & zero jargon conceptual intuition', placeholder: 'Which complex topic should Flux explain with simple real-life analogies?' },
+  { id: 'misconception', label: 'Diagnose', icon: '🔍', description: 'Checks your solution and pinpoints exact logical errors', placeholder: 'Paste your attempted answer; Flux will diagnose your reasoning...' },
+  { id: 'exam', label: 'Exam Mode', icon: '⏱️', description: 'Strict university marking schemes & high-scoring answers', placeholder: 'Ask an exam question to get model answer & marking scheme...' },
+  { id: 'coding', label: 'Code Lab', icon: '💻', description: 'Bug fixing, line-by-line walk & Big-O complexity analysis', placeholder: 'Paste code to debug, optimize, or analyze Time/Space complexity...' },
+  { id: 'viva', label: 'Oral Viva', icon: '🎙️', description: 'Mock oral defense & follow-up examiner questioning', placeholder: 'Name your lab practical or project topic to start mock viva...' },
+  { id: 'revision', label: 'Formula Sheet', icon: '🔄', description: 'High-yield compressed formulas, traps & checklists', placeholder: 'Which topic do you need a rapid formula & trap cheat-sheet for?' },
+  { id: 'research', label: 'Research', icon: '🔬', description: 'Literature review, hypotheses, and APA/IEEE citations', placeholder: 'Ask for research questions, paper synthesis, or citations...' },
+  { id: 'writing', label: 'Academic Tone', icon: '✍️', description: 'Polishes student drafts into scholarly prose', placeholder: 'Paste your draft paragraph to convert into formal academic prose...' },
+  { id: 'buddy', label: 'Study Buddy', icon: '🐾', description: 'Supportive best friend, motivation & 5-minute rule', placeholder: 'Talk about anything with Flux — study stress, motivation, life...' },
+]
 
 export interface AskFluxPanelProps {
   isOpen: boolean
   onClose: () => void
   initialChatId?: string | null
   initialPrompt?: string | null
+  onChatUpdated?: (chat: {
+    id: string
+    title: string
+    last_message?: string
+    updated_at?: string
+    message_count?: number
+  }) => void
 }
 
-export function AskFluxPanel({ isOpen, onClose, initialChatId, initialPrompt }: AskFluxPanelProps) {
+export function AskFluxPanel({
+  isOpen,
+  onClose,
+  initialChatId,
+  initialPrompt,
+  onChatUpdated: _onChatUpdated,
+}: AskFluxPanelProps) {
   const { personality, avatarUrl } = useTheme()
   const [messages, setMessages] = useState<Message[]>([])
   const [inputValue, setInputValue] = useState(initialPrompt || '')
   const [attachments, setAttachments] = useState<ClientAttachment[]>([])
+  const [activeMode, setActiveMode] = useState<AIMode>('tutor')
   const [isLoading, setIsLoading] = useState(false)
   const [loadingStatus, setLoadingStatus] = useState('Ask Flux is thinking...')
   const [errorBanner, setErrorBanner] = useState<string | null>(null)
@@ -90,7 +150,8 @@ export function AskFluxPanel({ isOpen, onClose, initialChatId, initialPrompt }: 
   const fetchChats = useCallback(async () => {
     try {
       setLoadingHistory(true)
-      const res = await fetch('/api/chats?userId=aarav-mehta')
+      const uid = getActiveUserId()
+      const res = await fetch(`/api/chats?userId=${encodeURIComponent(uid)}`)
       if (res.ok) {
         const data = await res.json()
         setChats(data)
@@ -130,6 +191,187 @@ export function AskFluxPanel({ isOpen, onClose, initialChatId, initialPrompt }: 
     setInputValue('')
     setErrorBanner(null)
     setHistoryOpen(false)
+  }
+
+  // Reference Vault & Apple PDF Viewer state
+  const [vaultOpen, setVaultOpen] = useState(false)
+  const [pdfViewerOpen, setPdfViewerOpen] = useState(false)
+  const [activePdfData, setActivePdfData] = useState<{
+    url: string
+    title: string
+    sourceFilename?: string
+    createdAtIst?: string
+  } | null>(null)
+  const [generatingPdfForMsgId, setGeneratingPdfForMsgId] = useState<string | null>(null)
+  const [generatingThreadPdf, setGeneratingThreadPdf] = useState(false)
+  const [vaultCount, setVaultCount] = useState(0)
+  const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null)
+
+  const fetchVaultCount = useCallback(async () => {
+    try {
+      const items = await api.getFluxVaultItems()
+      setVaultCount(items.length)
+    } catch {}
+  }, [])
+
+  useEffect(() => {
+    if (isOpen) {
+      fetchVaultCount()
+    }
+  }, [isOpen, fetchVaultCount])
+
+  // Generate Reference PDF from a specific assistant response
+  const handleGenerateReferencePdf = async (msg: Message) => {
+    try {
+      setGeneratingPdfForMsgId(msg.id)
+
+      // Find any PDF attachment in conversation or current queue
+      const allAttachments = [
+        ...(msg.attachments || []),
+        ...messages.flatMap((m) => m.attachments || []),
+        ...attachments,
+      ]
+      const sourcePdf = allAttachments.find((a) => a.type === 'pdf')
+      const sourceDoc = allAttachments.find((a) => a.type === 'doc')
+      const sourceFilename = sourcePdf?.name || sourceDoc?.name || (attachments.length > 0 ? attachments[0].name : undefined)
+
+      // Find preceding user inquiry
+      const msgIdx = messages.findIndex((m) => m.id === msg.id)
+      const precedingUserMsg = msgIdx > 0 ? messages.slice(0, msgIdx).reverse().find((m) => m.role === 'user') : undefined
+
+      const title = chatTitle && chatTitle !== 'Ask Flux Study Session' && chatTitle !== 'New Ask Flux Thread'
+        ? chatTitle
+        : (sourceFilename ? `Study Reference: ${sourceFilename}` : 'Flux AI Study Reference')
+
+      const result = await generateStudyReferencePdf({
+        title,
+        sourceFilename,
+        chatTitle,
+        userQuery: precedingUserMsg?.content,
+        assistantContent: msg.content,
+        sources: msg.sources,
+        userId: 'Aarav Mehta',
+      })
+
+      // Auto-save to Flux Vault
+      await api.saveFluxVaultItem({
+        title,
+        sourceFilename: sourceFilename || null,
+        chatId: currentChatId || undefined,
+        summary: msg.content.slice(0, 250),
+        contentMarkdown: msg.content,
+        pdfDataUrl: result.dataUrl,
+        sizeBytes: result.sizeBytes,
+        pageCount: result.pageCount,
+        createdAt: new Date().toISOString(),
+        createdAtIst: result.createdAtIst,
+      })
+
+      fetchVaultCount()
+
+      // Open in Apple-Polished Full-Screen Reader
+      setActivePdfData({
+        url: result.dataUrl,
+        title,
+        sourceFilename,
+        createdAtIst: result.createdAtIst,
+      })
+      setPdfViewerOpen(true)
+    } catch (err: any) {
+      console.error('Failed to generate reference PDF:', err)
+      setErrorBanner('Failed to generate study reference PDF. Please try again.')
+    } finally {
+      setGeneratingPdfForMsgId(null)
+    }
+  }
+
+  // Export entire thread as reference PDF
+  const handleExportThreadPdf = async () => {
+    if (messages.length === 0 || generatingThreadPdf) return
+    try {
+      setGeneratingThreadPdf(true)
+
+      const allAttachments = [
+        ...messages.flatMap((m) => m.attachments || []),
+        ...attachments,
+      ]
+      const sourcePdf = allAttachments.find((a) => a.type === 'pdf')
+      const sourceFilename = sourcePdf?.name || (attachments.length > 0 ? attachments[0].name : undefined)
+
+      const threadMarkdown = messages
+        .map((m) => `### ${m.role === 'user' ? 'Student Inquiry' : 'Ask Flux AI Explanation'}\n${m.content}`)
+        .join('\n\n---\n\n')
+
+      const title = `${chatTitle} · Complete Reference Guide`
+
+      const result = await generateStudyReferencePdf({
+        title,
+        sourceFilename,
+        chatTitle,
+        assistantContent: threadMarkdown,
+        userId: 'Aarav Mehta',
+      })
+
+      await api.saveFluxVaultItem({
+        title,
+        sourceFilename: sourceFilename || null,
+        chatId: currentChatId || undefined,
+        summary: `Complete Ask Flux discussion session with ${messages.length} messages.`,
+        contentMarkdown: threadMarkdown,
+        pdfDataUrl: result.dataUrl,
+        sizeBytes: result.sizeBytes,
+        pageCount: result.pageCount,
+        createdAt: new Date().toISOString(),
+        createdAtIst: result.createdAtIst,
+      })
+
+      fetchVaultCount()
+
+      setActivePdfData({
+        url: result.dataUrl,
+        title,
+        sourceFilename,
+        createdAtIst: result.createdAtIst,
+      })
+      setPdfViewerOpen(true)
+    } catch (err: any) {
+      console.error('Failed to export thread PDF:', err)
+      setErrorBanner('Failed to export session reference PDF.')
+    } finally {
+      setGeneratingThreadPdf(false)
+    }
+  }
+
+  // View attached PDF document directly in full-screen reader
+  const handleViewAttachedPdf = (att: ClientAttachment) => {
+    let url = ''
+    if (att.file) {
+      url = URL.createObjectURL(att.file)
+    } else if (att.url) {
+      url = att.url
+    }
+    if (!url) return
+
+    setActivePdfData({
+      url,
+      title: att.name || 'Uploaded PDF Document',
+      sourceFilename: att.name,
+      createdAtIst: formatISTDateTime(new Date()),
+    })
+    setPdfViewerOpen(true)
+  }
+
+  // Open item from Vault
+  const handleOpenVaultItem = (item: FluxVaultItem) => {
+    if (!item.pdfDataUrl) return
+    setActivePdfData({
+      url: item.pdfDataUrl,
+      title: item.title,
+      sourceFilename: item.sourceFilename || undefined,
+      createdAtIst: item.createdAtIst,
+    })
+    setVaultOpen(false)
+    setPdfViewerOpen(true)
   }
 
   // Auto-scroll to latest message
@@ -351,6 +593,7 @@ export function AskFluxPanel({ isOpen, onClose, initialChatId, initialPrompt }: 
       formData.append('query', queryText)
       formData.append('userId', 'aarav-mehta')
       formData.append('aiPersonality', personality)
+      formData.append('aiMode', activeMode)
       if (currentChatId) {
         formData.append('chatId', currentChatId)
       }
@@ -397,6 +640,7 @@ export function AskFluxPanel({ isOpen, onClose, initialChatId, initialPrompt }: 
         content: data.answer || 'Response completed.',
         sources: data.sources || [],
         created_at: new Date().toISOString(),
+        aiMode: data.aiMode || activeMode,
       }
 
       setMessages((prev) => [...prev, assistantMsg])
@@ -473,6 +717,45 @@ export function AskFluxPanel({ isOpen, onClose, initialChatId, initialPrompt }: 
           </div>
 
           <div className="flex items-center gap-1.5 md:gap-2">
+            {/* Live IST Clock Badge */}
+            <div className="hidden lg:block">
+              <ISTClockBadge compact />
+            </div>
+
+            {/* Reference Vault Button */}
+            <button
+              type="button"
+              onClick={() => setVaultOpen(true)}
+              title="Open Flux Reference Vault (Saved Study PDFs & References)"
+              className="relative inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/80 hover:bg-indigo-100 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-indigo-700 transition shadow-2xs"
+            >
+              <FolderLock size={14} className="text-indigo-600" />
+              <span className="hidden sm:inline">Vault</span>
+              {vaultCount > 0 && (
+                <span className="rounded-full bg-indigo-600 px-1.5 py-0.2 text-[10px] font-bold text-white">
+                  {vaultCount}
+                </span>
+              )}
+            </button>
+
+            {/* Export Thread Reference PDF Button */}
+            {messages.length > 0 && (
+              <button
+                type="button"
+                onClick={handleExportThreadPdf}
+                disabled={generatingThreadPdf}
+                title="Export entire thread as Apple Polish Reference PDF"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/80 hover:bg-rose-100 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-rose-700 transition shadow-2xs"
+              >
+                {generatingThreadPdf ? (
+                  <Loader2 size={13} className="animate-spin text-rose-600" />
+                ) : (
+                  <FileText size={13} className="text-rose-600" />
+                )}
+                <span className="hidden md:inline">Export PDF</span>
+              </button>
+            )}
+
             {/* New Chat Button */}
             <button
               type="button"
@@ -595,9 +878,17 @@ export function AskFluxPanel({ isOpen, onClose, initialChatId, initialPrompt }: 
                     'max-w-[85%] rounded-[22px] p-4 text-xs md:text-sm leading-relaxed shadow-xs',
                     msg.role === 'user'
                       ? 'bg-gradient-to-br from-indigo-600 to-violet-600 text-white rounded-br-xs'
-                      : 'border border-slate-200/80 bg-white text-slate-800 rounded-bl-xs',
+                      : 'border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111827] text-slate-800 dark:text-slate-100 rounded-bl-xs',
                   )}
                 >
+                  {/* AI Learning Mode Badge */}
+                  {msg.role === 'assistant' && msg.aiMode && (
+                    <div className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/40 rounded-lg px-2 py-0.5 w-fit shadow-2xs">
+                      <span>{AI_LEARNING_MODES.find((m) => m.id === msg.aiMode)?.icon || '⚡'}</span>
+                      <span className="uppercase tracking-wider font-bold">{AI_LEARNING_MODES.find((m) => m.id === msg.aiMode)?.label || msg.aiMode} Mode</span>
+                    </div>
+                  )}
+
                   {/* Render attachments in message if any */}
                   {msg.attachments && msg.attachments.length > 0 && (
                     <div className="mb-3 flex flex-wrap gap-1.5">
@@ -606,6 +897,7 @@ export function AskFluxPanel({ isOpen, onClose, initialChatId, initialPrompt }: 
                           key={att.id}
                           attachment={att}
                           readOnly
+                          onView={handleViewAttachedPdf}
                           className={msg.role === 'user' ? 'border-white/20 bg-white/10 text-white hover:bg-white/20' : ''}
                         />
                       ))}
@@ -654,6 +946,67 @@ export function AskFluxPanel({ isOpen, onClose, initialChatId, initialPrompt }: 
                       </div>
                     </div>
                   )}
+
+                  {/* Assistant Message Actions & PDF Generator Bar */}
+                  {msg.role === 'assistant' && (
+                    <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px]">
+                      {/* Left: Exact IST timestamp */}
+                      <span className="font-mono text-[10px] text-slate-400">
+                        {msg.created_at ? formatISTTime(msg.created_at) : 'IST'}
+                      </span>
+
+                      {/* Right: Actions */}
+                      <div className="flex items-center gap-1.5">
+                        {/* Copy button */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText(msg.content)
+                            setCopiedMsgId(msg.id)
+                            setTimeout(() => setCopiedMsgId(null), 1800)
+                          }}
+                          title="Copy explanation"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200/80 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 transition"
+                        >
+                          {copiedMsgId === msg.id ? (
+                            <>
+                              <Check size={11} className="text-emerald-600" />
+                              <span className="text-emerald-700 font-semibold">Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy size={11} />
+                              <span>Copy</span>
+                            </>
+                          )}
+                        </button>
+
+                        {/* Apple-Polished "Generate Reference PDF" Action Button */}
+                        <button
+                          type="button"
+                          onClick={() => handleGenerateReferencePdf(msg)}
+                          disabled={generatingPdfForMsgId === msg.id}
+                          title="Generate high-yield reference PDF & open in Apple Full-Screen Reader"
+                          className="group/pdf inline-flex items-center gap-1.5 rounded-xl border border-rose-200/90 bg-rose-50/90 px-2.5 py-1 text-[11px] font-bold text-rose-700 shadow-2xs hover:border-rose-300 hover:bg-rose-100 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+                        >
+                          {generatingPdfForMsgId === msg.id ? (
+                            <>
+                              <Loader2 size={12} className="animate-spin text-rose-600" />
+                              <span>Generating PDF...</span>
+                            </>
+                          ) : (
+                            <>
+                              <FileText size={12} className="text-rose-600 group-hover/pdf:rotate-6 transition-transform" />
+                              <span>Generate Reference PDF</span>
+                              <span className="rounded-md bg-rose-200/60 px-1 py-0.2 text-[9px] font-black text-rose-900">
+                                IST
+                              </span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {msg.role === 'user' && (
@@ -672,19 +1025,34 @@ export function AskFluxPanel({ isOpen, onClose, initialChatId, initialPrompt }: 
               </div>
             ))}
 
-            {/* Loading / Typing indicator */}
+            {/* Anticipatory "Thinking" Shimmer Skeleton State */}
             {isLoading && (
-              <div className="flex gap-3 justify-start animate-in fade-in">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-xs">
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                className="flex gap-3 justify-start"
+              >
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-indigo-700 text-white shadow-xs">
                   <Bot size={16} />
                 </div>
-                <div className="rounded-[22px] rounded-bl-xs border border-slate-200 bg-white p-4 shadow-xs">
-                  <div className="flex items-center gap-2.5 text-xs text-slate-600">
-                    <Loader2 size={16} className="animate-spin text-indigo-600" />
-                    <span className="font-medium">{loadingStatus}</span>
+                <div className="w-full max-w-[80%] rounded-[22px] rounded-bl-xs border border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-[#111827] p-4 shadow-xs space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-500 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-600" />
+                    </span>
+                    <span className="text-xs font-medium tracking-tight text-slate-700 dark:text-slate-300">{loadingStatus}</span>
+                  </div>
+
+                  {/* Editorial Shimmer Skeleton Bars */}
+                  <div className="space-y-2 pt-1">
+                    <div className="editorial-shimmer h-3 w-5/6 rounded-md" />
+                    <div className="editorial-shimmer h-3 w-full rounded-md" />
+                    <div className="editorial-shimmer h-3 w-3/5 rounded-md" />
                   </div>
                 </div>
-              </div>
+              </motion.div>
             )}
 
             <div ref={messagesEndRef} />
@@ -720,7 +1088,99 @@ export function AskFluxPanel({ isOpen, onClose, initialChatId, initialPrompt }: 
         </div>
 
         {/* Input Bar & Actions Footer */}
-        <div className="border-t border-slate-200/80 bg-white p-3 md:p-4">
+        <div className="border-t border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#0B0F19] p-3 md:p-4">
+          {/* AI Learning Mode Selector Capsule Bar */}
+          <div className="mb-2.5 space-y-1.5">
+            <div className="flex items-center justify-between gap-2 px-1 text-[11px]">
+              <span className="font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-pulse" />
+                <span>Mode:</span>
+                <span className="text-indigo-600 dark:text-indigo-400 font-bold">
+                  {AI_LEARNING_MODES.find((m) => m.id === activeMode)?.label}
+                </span>
+                <span className="text-slate-400 dark:text-slate-500 hidden sm:inline">· {AI_LEARNING_MODES.find((m) => m.id === activeMode)?.description}</span>
+              </span>
+            </div>
+
+            {/* Scrollable Mode Pills */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+              {AI_LEARNING_MODES.map((m) => {
+                const isSelected = activeMode === m.id
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setActiveMode(m.id)}
+                    className={cn(
+                      'flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-all duration-150',
+                      isSelected
+                        ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-xs font-semibold scale-102 ring-1 ring-indigo-400/40'
+                        : 'border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10',
+                    )}
+                    title={m.description}
+                  >
+                    <span>{m.icon}</span>
+                    <span>{m.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* Quick Trigger Chips */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveMode('revision')
+                  setInputValue('Extract all formulas and mathematical expressions from this topic into a LaTeX formula sheet.')
+                }}
+                className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/40 px-2 py-0.5 hover:bg-indigo-100 transition-colors whitespace-nowrap"
+              >
+                <span>⚡ Extract Formulas</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveMode('tutor')
+                  setInputValue('Extract a comprehensive glossary of all key academic terms and definitions for this topic.')
+                }}
+                className="inline-flex items-center gap-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/40 px-2 py-0.5 hover:bg-amber-100 transition-colors whitespace-nowrap"
+              >
+                <span>📖 Key Definitions</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveMode('eli5')
+                  setInputValue('Explain this topic using a simple, relatable real-life analogy without dense jargon.')
+                }}
+                className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/40 px-2 py-0.5 hover:bg-emerald-100 transition-colors whitespace-nowrap"
+              >
+                <span>💡 Real-life Analogy</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveMode('socratic')
+                  setInputValue('Test my understanding with Socratic guided questions. Do not give direct answers.')
+                }}
+                className="inline-flex items-center gap-1 rounded-lg bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/40 px-2 py-0.5 hover:bg-purple-100 transition-colors whitespace-nowrap"
+              >
+                <span>🏛️ Socratic Drill</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveMode('coding')
+                  setInputValue('Analyze the time and space complexity of this algorithm and check for edge-case bugs.')
+                }}
+                className="inline-flex items-center gap-1 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800/40 px-2 py-0.5 hover:bg-sky-100 transition-colors whitespace-nowrap"
+              >
+                <span>💻 Big-O & Bugs</span>
+              </button>
+            </div>
+          </div>
+
           {/* Removable Attachment Chips Row */}
           {attachments.length > 0 && (
             <div className="mb-2.5 flex flex-wrap gap-1.5">
@@ -729,6 +1189,7 @@ export function AskFluxPanel({ isOpen, onClose, initialChatId, initialPrompt }: 
                   key={att.id}
                   attachment={att}
                   onRemove={handleRemoveAttachment}
+                  onView={handleViewAttachedPdf}
                 />
               ))}
             </div>
@@ -736,15 +1197,15 @@ export function AskFluxPanel({ isOpen, onClose, initialChatId, initialPrompt }: 
 
           {/* Inline URL Input Popover */}
           {urlPopoverOpen && (
-            <div className="mb-2.5 flex items-center gap-2 rounded-2xl border border-indigo-200 bg-indigo-50/50 p-2 animate-in fade-in">
-              <Globe size={16} className="text-indigo-600 shrink-0 ml-1" />
+            <div className="mb-2.5 flex items-center gap-2 rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/50 dark:bg-indigo-950/40 p-2 animate-in fade-in">
+              <Globe size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0 ml-1" />
               <input
                 type="url"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleAddUrl()}
                 placeholder="Paste study article or research URL (https://...)"
-                className="flex-1 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                className="flex-1 bg-transparent text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
               />
               <button
                 type="button"
@@ -756,7 +1217,7 @@ export function AskFluxPanel({ isOpen, onClose, initialChatId, initialPrompt }: 
               <button
                 type="button"
                 onClick={() => setUrlPopoverOpen(false)}
-                className="rounded-full p-1 text-slate-400 hover:text-slate-600"
+                className="rounded-full p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 <X size={14} />
               </button>
@@ -764,15 +1225,15 @@ export function AskFluxPanel({ isOpen, onClose, initialChatId, initialPrompt }: 
           )}
 
           {/* Textarea + Action buttons container */}
-          <div className="relative rounded-2xl border border-slate-200 bg-slate-50/60 p-2 shadow-xs focus-within:border-indigo-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-100 transition-all">
+          <div className="relative rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/70 dark:bg-white/5 p-2 shadow-xs focus-within:border-indigo-400 focus-within:bg-white dark:focus-within:bg-[#111827] focus-within:ring-2 focus-within:ring-indigo-100 dark:focus-within:ring-indigo-900/30 transition-all">
             <textarea
               ref={textareaRef}
               rows={1}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask Flux anything... (or record speech, attach textbook photos, PDFs, lecture notes)"
-              className="w-full resize-none bg-transparent px-2 py-1 text-xs md:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none max-h-36 overflow-y-auto"
+              placeholder={AI_LEARNING_MODES.find((m) => m.id === activeMode)?.placeholder || 'Ask Flux anything...'}
+              className="w-full resize-none bg-transparent px-2 py-1 text-xs md:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none max-h-36 overflow-y-auto"
             />
 
             {/* Transparent full-screen touch/click backdrop to close Add Menu anywhere */}
@@ -998,6 +1459,25 @@ export function AskFluxPanel({ isOpen, onClose, initialChatId, initialPrompt }: 
       <PersonalizationSettingsModal
         isOpen={settingsOpen}
         onClose={() => setSettingsOpen(false)}
+      />
+
+      {/* Apple-Polished Full-Screen Eye-Friendly PDF Viewer */}
+      {activePdfData && (
+        <ApplePdfViewer
+          isOpen={pdfViewerOpen}
+          onClose={() => setPdfViewerOpen(false)}
+          pdfUrl={activePdfData.url}
+          title={activePdfData.title}
+          sourceFilename={activePdfData.sourceFilename}
+          createdAtIst={activePdfData.createdAtIst}
+        />
+      )}
+
+      {/* Flux Reference Vault Drawer */}
+      <FluxVaultDrawer
+        isOpen={vaultOpen}
+        onClose={() => setVaultOpen(false)}
+        onOpenPdf={handleOpenVaultItem}
       />
     </div>
   )
