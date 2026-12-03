@@ -15,6 +15,7 @@ import {
   FolderOpen,
   FolderPlus,
   Play,
+  RotateCcw,
   Save,
   Sparkles,
   Terminal,
@@ -188,6 +189,315 @@ for i in range(10):
   },
 ]
 
+// -------------------------------------------------------------
+// Quick Starter Templates per Language (Client-Side)
+// -------------------------------------------------------------
+export interface StarterTemplate {
+  id: string
+  label: string
+  code: string
+}
+
+const STARTER_TEMPLATES: Record<WorkspaceFile['language'], StarterTemplate[]> = {
+  python: [
+    {
+      id: 'py-hello',
+      label: 'Hello World & I/O',
+      code: `# Hello World & Standard I/O
+name = "Flux Developer"
+scores = [88, 92, 95]
+print(f"Hello, {name}!")
+print(f"Average score: {sum(scores) / len(scores):.1f}")
+`,
+    },
+    {
+      id: 'py-array',
+      label: 'List Manipulation',
+      code: `# List Manipulation: Filter, Square & Aggregate
+nums = [3, 7, 2, 9, 4, 10, 5]
+evens = [n for n in nums if n % 2 == 0]
+squared = [n ** 2 for n in evens]
+print("Original:", nums)
+print("Evens:", evens)
+print("Squared Evens:", squared)
+print("Max:", max(nums), "Sum:", sum(nums))
+`,
+    },
+    {
+      id: 'py-bsearch',
+      label: 'Binary Search',
+      code: `# Binary Search (O(log N))
+def binary_search(arr, target):
+    left, right = 0, len(arr) - 1
+    while left <= right:
+        mid = (left + right) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1
+
+nums = [2, 5, 8, 12, 16, 23, 38, 56]
+target = 23
+print("Index of", target, "->", binary_search(nums, target))
+`,
+    },
+    {
+      id: 'py-recursion',
+      label: 'Recursion (Fibonacci)',
+      code: `# Recursion with Memoization
+def fib(n, memo=None):
+    if memo is None:
+        memo = {}
+    if n in memo:
+        return memo[n]
+    if n <= 1:
+        return n
+    memo[n] = fib(n - 1, memo) + fib(n - 2, memo)
+    return memo[n]
+
+for i in range(8):
+    print(f"fib({i}) = {fib(i)}")
+`,
+    },
+  ],
+  javascript: [
+    {
+      id: 'js-hello',
+      label: 'Hello World & I/O',
+      code: `// Hello World & Console Output
+const learner = "Flux Developer";
+const topics = ["Arrays", "Trees", "Graphs"];
+console.log(\`Hello, \${learner}!\`);
+console.log("Today's focus:", topics.join(", "));
+`,
+    },
+    {
+      id: 'js-array',
+      label: 'Array Manipulation',
+      code: `// Array Manipulation: filter, map, reduce
+const nums = [3, 7, 2, 9, 4, 10, 5];
+const evens = nums.filter((n) => n % 2 === 0);
+const doubled = evens.map((n) => n * 2);
+const total = doubled.reduce((acc, n) => acc + n, 0);
+
+console.log("Original:", nums);
+console.log("Doubled Evens:", doubled);
+console.log("Total:", total);
+`,
+    },
+    {
+      id: 'js-bsearch',
+      label: 'Binary Search',
+      code: `// Binary Search (O(log N))
+function binarySearch(arr, target) {
+  let left = 0;
+  let right = arr.length - 1;
+  while (left <= right) {
+    const mid = Math.floor((left + right) / 2);
+    if (arr[mid] === target) return mid;
+    if (arr[mid] < target) left = mid + 1;
+    else right = mid - 1;
+  }
+  return -1;
+}
+
+const nums = [2, 5, 8, 12, 16, 23, 38];
+console.log("Found 16 at index:", binarySearch(nums, 16));
+`,
+    },
+    {
+      id: 'js-recursion',
+      label: 'Recursion (Factorial)',
+      code: `// Recursive Factorial
+function factorial(n) {
+  if (n <= 1) return 1;
+  return n * factorial(n - 1);
+}
+
+for (let i = 1; i <= 6; i++) {
+  console.log(\`\${i}! = \${factorial(i)}\`);
+}
+`,
+    },
+  ],
+  typescript: [
+    {
+      id: 'ts-hello',
+      label: 'Hello World & Types',
+      code: `// Hello World with TypeScript Interfaces
+interface Student {
+  name: string;
+  score: number;
+}
+
+const student: Student = { name: "Flux Developer", score: 94 };
+console.log(\`Hello, \${student.name}! Score: \${student.score}\`);
+`,
+    },
+    {
+      id: 'ts-array',
+      label: 'Typed Array & Generics',
+      code: `// Generic Array Helper
+function getUnique<T>(items: T[]): T[] {
+  return Array.from(new Set(items));
+}
+
+const tags = ["dp", "graphs", "dp", "trees", "graphs"];
+console.log("Unique tags:", getUnique(tags));
+`,
+    },
+    {
+      id: 'ts-bsearch',
+      label: 'Binary Search',
+      code: `// Typed Binary Search
+function binarySearch(arr: number[], target: number): number {
+  let left = 0;
+  let right = arr.length - 1;
+  while (left <= right) {
+    const mid = Math.floor((left + right) / 2);
+    if (arr[mid] === target) return mid;
+    if (arr[mid] < target) left = mid + 1;
+    else right = mid - 1;
+  }
+  return -1;
+}
+
+console.log("Index:", binarySearch([1, 4, 7, 11, 19], 11));
+`,
+    },
+    {
+      id: 'ts-recursion',
+      label: 'Recursion (Fibonacci)',
+      code: `// Memoized Fibonacci in TypeScript
+function fib(n: number, memo: Record<number, number> = {}): number {
+  if (n in memo) return memo[n];
+  if (n <= 1) return n;
+  memo[n] = fib(n - 1, memo) + fib(n - 2, memo);
+  return memo[n];
+}
+
+console.log("fib(10) =", fib(10));
+`,
+    },
+  ],
+  sql: [
+    {
+      id: 'sql-select',
+      label: 'Select & Filter Students',
+      code: `-- Basic SELECT & WHERE Filter
+SELECT student_id, name, department, gpa
+FROM students
+WHERE gpa >= 3.5
+ORDER BY gpa DESC;
+`,
+    },
+    {
+      id: 'sql-join',
+      label: 'Join & Attendance Count',
+      code: `-- LEFT JOIN Students with Attendance
+SELECT s.student_id, s.name, COUNT(a.id) AS total_sessions
+FROM students s
+LEFT JOIN attendance a ON s.student_id = a.student_id
+GROUP BY s.student_id, s.name
+ORDER BY total_sessions DESC;
+`,
+    },
+    {
+      id: 'sql-group',
+      label: 'Department GPA Summary',
+      code: `-- Aggregate GPA by Department
+SELECT department, COUNT(*) AS student_count, ROUND(AVG(gpa), 2) AS avg_gpa
+FROM students
+GROUP BY department
+ORDER BY avg_gpa DESC;
+`,
+    },
+  ],
+  cpp: [
+    {
+      id: 'cpp-hello',
+      label: 'Hello World & I/O',
+      code: `// Hello World in C++
+#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "Hello, Flux Developer!" << endl;
+    return 0;
+}
+`,
+    },
+    {
+      id: 'cpp-array',
+      label: 'Vector Manipulation',
+      code: `// Vector Manipulation in C++
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    vector<int> nums = {5, 2, 9, 1, 7};
+    sort(nums.begin(), nums.end());
+    cout << "Sorted: ";
+    for (int n : nums) cout << n << " ";
+    cout << endl;
+    return 0;
+}
+`,
+    },
+    {
+      id: 'cpp-bsearch',
+      label: 'Binary Search',
+      code: `// Binary Search in C++
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int binarySearch(const vector<int>& arr, int target) {
+    int left = 0, right = (int)arr.size() - 1;
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        if (arr[mid] == target) return mid;
+        if (arr[mid] < target) left = mid + 1;
+        else right = mid - 1;
+    }
+    return -1;
+}
+
+int main() {
+    vector<int> nums = {2, 5, 8, 12, 16, 23};
+    cout << "Index of 12: " << binarySearch(nums, 12) << endl;
+    return 0;
+}
+`,
+    },
+    {
+      id: 'cpp-recursion',
+      label: 'Recursion (Fibonacci)',
+      code: `// Recursive Fibonacci in C++
+#include <iostream>
+using namespace std;
+
+int fib(int n) {
+    if (n <= 1) return n;
+    return fib(n - 1) + fib(n - 2);
+}
+
+int main() {
+    for (int i = 0; i < 8; i++) {
+        cout << "fib(" << i << ") = " << fib(i) << endl;
+    }
+    return 0;
+}
+`,
+    },
+  ],
+}
+
 // Determine language from filename extension
 function detectLanguage(filename: string): 'python' | 'javascript' | 'typescript' | 'sql' | 'cpp' {
   const ext = filename.split('.').pop()?.toLowerCase() || ''
@@ -280,6 +590,9 @@ export function CodingTutorPage({
   const [newFolderModalOpen, setNewFolderModalOpen] = useState(false)
   const [newFolderName, setNewFolderName] = useState('')
 
+  // Quick Starter Templates State (Client-Side)
+  const [selectedTemplateByFile, setSelectedTemplateByFile] = useState<Record<string, string>>({})
+
   const editorRef = useRef<HTMLTextAreaElement>(null)
 
   // Sync to localStorage
@@ -353,6 +666,37 @@ export function CodingTutorPage({
     setFiles((prev) =>
       prev.map((f) => (f.id === currentFile.id ? { ...f, content: val, isDirty: true } : f)),
     )
+  }
+
+  const languageTemplates = useMemo(() => {
+    const lang = currentFile?.language || 'python'
+    return STARTER_TEMPLATES[lang] || STARTER_TEMPLATES.python
+  }, [currentFile?.language])
+
+  const activeTemplateId = currentFile
+    ? selectedTemplateByFile[currentFile.id] || ''
+    : ''
+
+  const handleLoadTemplate = (templateId: string) => {
+    if (!currentFile || !templateId) return
+    const template = languageTemplates.find((t) => t.id === templateId)
+    if (!template) return
+    setSelectedTemplateByFile((prev) => ({ ...prev, [currentFile.id]: template.id }))
+    handleUpdateCode(template.code)
+    addToast?.('Template Loaded', `${template.label} loaded into ${currentFile.name}`, 'info')
+  }
+
+  const handleResetCode = () => {
+    if (!currentFile) return
+    const chosenTemplate = activeTemplateId
+      ? languageTemplates.find((t) => t.id === activeTemplateId)
+      : undefined
+    const builtInStarter = INITIAL_FILES.find((f) => f.id === currentFile.id)
+    const fallbackStarter = languageTemplates[0]
+    const resetContent =
+      chosenTemplate?.code ?? builtInStarter?.content ?? fallbackStarter?.code ?? ''
+    handleUpdateCode(resetContent)
+    addToast?.('Code Reset', `Restored starter code for ${currentFile.name}`, 'info')
   }
 
   const handleSaveFile = () => {
@@ -876,6 +1220,47 @@ export function CodingTutorPage({
                   <span>Walkthrough</span>
                 </button>
               </div>
+            </div>
+
+            {/* Quick Starter Templates & Reset Toolbar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-white/5 bg-[#0B0F19]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-400">
+                  <Code2 size={13} style={{ color: 'var(--theme-primary)' }} />
+                  <span>Starter Templates:</span>
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {languageTemplates.map((tpl) => {
+                    const isSelected = activeTemplateId === tpl.id
+                    return (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => handleLoadTemplate(tpl.id)}
+                        className={cn(
+                          'rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer',
+                          isSelected
+                            ? 'text-white shadow-xs'
+                            : 'bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 hover:text-white',
+                        )}
+                        style={isSelected ? { backgroundColor: 'var(--theme-primary)' } : undefined}
+                      >
+                        {tpl.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleResetCode}
+                title="Reset current file to active starter template"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+              >
+                <RotateCcw size={12} style={{ color: 'var(--theme-primary)' }} />
+                <span>Reset Code</span>
+              </button>
             </div>
 
             {/* Code Editor Body with Line Numbers */}
