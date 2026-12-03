@@ -10,6 +10,7 @@ import {
   ClipboardCheck,
   Code2,
   GraduationCap,
+  Keyboard,
   LayoutGrid,
   Loader2,
   LogOut,
@@ -27,6 +28,7 @@ import { useAuth } from '../context/useAuth'
 import { useTheme } from '../context/useTheme'
 import { api, type NoteItem, type QuizItem, type SubjectItem } from '../lib/apiClient'
 import { ISTClockBadge } from './common/ISTClockBadge'
+import { KeyboardShortcutsModal } from './common/KeyboardShortcutsModal'
 
 const navGroups = [
   {
@@ -184,7 +186,38 @@ export function Topbar({ title }: { title: string }) {
   } | null>(null)
   const [isSearching, setIsSearching] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const searchRef = useRef<HTMLDivElement>(null)
+
+  // Global Keyboard Shortcuts (? or Ctrl+/ or Cmd+/)
+  useEffect(() => {
+    const handleShortcutKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      if (target) {
+        const tag = target.tagName
+        if (
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          target.isContentEditable ||
+          target.closest('[contenteditable="true"]')
+        ) {
+          return
+        }
+      }
+
+      const isQuestionMark = e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey
+      const isCtrlOrCmdSlash = (e.ctrlKey || e.metaKey) && e.key === '/'
+
+      if (isQuestionMark || isCtrlOrCmdSlash) {
+        e.preventDefault()
+        setShortcutsOpen((prev) => !prev)
+      }
+    }
+
+    window.addEventListener('keydown', handleShortcutKeyDown)
+    return () => window.removeEventListener('keydown', handleShortcutKeyDown)
+  }, [])
 
   // Live Debounced Global Search
   useEffect(() => {
@@ -412,6 +445,25 @@ export function Topbar({ title }: { title: string }) {
             <ISTClockBadge />
           </div>
 
+          {/* Keyboard Shortcuts Trigger */}
+          <div className="group/tip relative">
+            <motion.button
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.94 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
+              type="button"
+              onClick={() => setShortcutsOpen(true)}
+              aria-label="Keyboard Shortcuts"
+              className="flex h-11 items-center justify-center gap-1.5 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111827] px-3 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer shadow-2xs focus-visible:ring-2 focus-visible:ring-[var(--theme-ring)]"
+            >
+              <Keyboard size={17} style={{ color: 'var(--theme-primary)' }} />
+              <span className="hidden 2xl:inline text-xs font-semibold">Shortcuts</span>
+            </motion.button>
+            <span className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900/90 px-2 py-1 text-[10px] font-medium text-white opacity-0 transition-opacity duration-150 group-hover/tip:opacity-100 shadow-md z-50">
+              Shortcuts (?)
+            </span>
+          </div>
+
           {/* Notifications Button with Tooltip */}
           <div className="group/tip relative">
             <motion.button
@@ -488,6 +540,11 @@ export function Topbar({ title }: { title: string }) {
           </div>
         </div>
       </div>
+
+      <KeyboardShortcutsModal
+        open={shortcutsOpen}
+        onClose={() => setShortcutsOpen(false)}
+      />
     </header>
   )
 }
