@@ -16,6 +16,7 @@ import {
 import { cn } from '../../lib/utils'
 import { api, type PlannerTask, type SubjectItem } from '../../lib/apiClient'
 import { PageHeader, type ToastItem } from '../reusable'
+import { PomodoroFocusWidget } from './PomodoroFocusWidget'
 
 export function StudyPlannerPage({ addToast }: { addToast?: (title: string, description: string, type?: ToastItem['type']) => void }) {
   const [activeTab, setActiveTab] = useState<'planner' | 'pomodoro'>('planner')
@@ -155,6 +156,9 @@ export function StudyPlannerPage({ addToast }: { addToast?: (title: string, desc
           </button>
         }
       />
+
+      {/* Top Pomodoro Focus Timer Widget */}
+      <PomodoroFocusWidget tasks={tasks} />
 
       {/* Tabs */}
       <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-3">

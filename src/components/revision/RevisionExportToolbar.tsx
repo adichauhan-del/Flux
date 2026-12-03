@@ -36,7 +36,8 @@ export function RevisionExportToolbar({
   }, [])
 
   const formattedMarkdown = useMemo(() => {
-    const sections: string[] = [`# ${topicTitle}`]
+    const safeTitle = topicTitle.trim() || 'Revision Notes'
+    const sections: string[] = [`# ${safeTitle}`]
 
     if (takeaways.length > 0) {
       sections.push(
@@ -54,6 +55,7 @@ export function RevisionExportToolbar({
 
   const handleCopyNotes = async () => {
     try {
+      if (!navigator.clipboard?.writeText) return
       await navigator.clipboard.writeText(formattedMarkdown)
       setCopied(true)
       if (resetTimerRef.current !== null) {
