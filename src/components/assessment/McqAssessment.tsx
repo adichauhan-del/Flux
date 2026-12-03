@@ -402,6 +402,9 @@ export function McqAssessmentExecution() {
   const [correctStreak, setCorrectStreak] = useState(0)
   const [adaptiveFeedback, setAdaptiveFeedback] = useState<string | null>(null)
 
+  // Client-side Missed Questions Retry Round
+  const [retryQuestionIds, setRetryQuestionIds] = useState<string[] | null>(null)
+
   // AI Teaching Blocks for Missed Questions
   const [teachingBlocks, setTeachingBlocks] = useState<McqMistakeTeachingItem[]>([])
   const [loadingTeaching, setLoadingTeaching] = useState(false)
@@ -418,6 +421,7 @@ export function McqAssessmentExecution() {
         setSubmitted(false)
         setAnswers({})
         setTeachingBlocks([])
+        setRetryQuestionIds(null)
       })
       .catch(() => {})
       .finally(() => setLoading(false))
@@ -444,8 +448,12 @@ export function McqAssessmentExecution() {
 
   const handleSubmit = async () => {
     if (!quiz || !id || !quiz.questions) return
-    const total = quiz.questions.length
-    const answeredCount = Object.keys(answers).length
+    const activeQuestions =
+      retryQuestionIds !== null
+        ? quiz.questions.filter((q) => retryQuestionIds.includes(q.id))
+        : quiz.questions
+    const total = activeQuestions.length
+    const answeredCount = activeQuestions.filter((q) => Boolean(answers[q.id])).length
 
     if (answeredCount < total) {
       alert(`Please answer all ${total} questions before submitting (${answeredCount}/${total} answered).`)
@@ -457,7 +465,7 @@ export function McqAssessmentExecution() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
 
     // Identify missed questions
-    const missed = quiz.questions
+    const missed = activeQuestions
       .filter((q) => answers[q.id] !== q.answer)
       .map((q) => ({
         question: q.question,
@@ -467,15 +475,17 @@ export function McqAssessmentExecution() {
         explanation: q.explanation,
       }))
 
-    // Background recording to server adaptive profile
-    api.submitAdaptiveQuiz({
-      quizId: id,
-      chapterId: quiz.chapterId,
-      subjectId: quiz.subjectId,
-      answers,
-      questions: quiz.questions,
-      timeTaken: 30,
-    }).catch(() => {})
+    // Background recording to server adaptive profile (normal quiz flow only)
+    if (retryQuestionIds === null) {
+      api.submitAdaptiveQuiz({
+        quizId: id,
+        chapterId: quiz.chapterId,
+        subjectId: quiz.subjectId,
+        answers,
+        questions: quiz.questions,
+        timeTaken: 30,
+      }).catch(() => {})
+    }
 
     // Generate AI Teaching Blocks for missed questions at the END of the test
     if (missed.length > 0) {
@@ -494,9 +504,25 @@ export function McqAssessmentExecution() {
   }
 
   const handleRetry = () => {
+    setRetryQuestionIds(null)
     setAnswers({})
     setSubmitted(false)
     setTeachingBlocks([])
+    setOpenMistakes({})
+    setCorrectStreak(0)
+    setAdaptiveFeedback(null)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleRetryMissed = (missedIds: string[]) => {
+    if (missedIds.length === 0) return
+    setRetryQuestionIds(missedIds)
+    setAnswers({})
+    setSubmitted(false)
+    setTeachingBlocks([])
+    setOpenMistakes({})
+    setCorrectStreak(0)
+    setAdaptiveFeedback(null)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -527,8 +553,12 @@ export function McqAssessmentExecution() {
     )
   }
 
-  const questions = quiz.questions
-  const answeredCount = Object.keys(answers).length
+  const isRetryRound = retryQuestionIds !== null
+  const questions = isRetryRound
+    ? quiz.questions.filter((q) => retryQuestionIds.includes(q.id))
+    : quiz.questions
+  const missedQuestions = submitted ? questions.filter((q) => answers[q.id] !== q.answer) : []
+  const answeredCount = questions.filter((q) => Boolean(answers[q.id])).length
   const total = questions.length
   const score = questions.reduce((acc, q) => acc + (answers[q.id] === q.answer ? 1 : 0), 0)
   const percentage = total > 0 ? Math.round((score / total) * 100) : 0
@@ -564,13 +594,24 @@ export function McqAssessmentExecution() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+              {missedQuestions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => handleRetryMissed(missedQuestions.map((q) => q.id))}
+                  className="inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:opacity-95 active:scale-[0.98] transition cursor-pointer"
+                  style={{ backgroundColor: 'var(--theme-primary)' }}
+                >
+                  <RotateCcw size={14} />
+                  <span>Retry Missed Questions ({missedQuestions.length})</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleRetry}
                 className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-xs transition cursor-pointer"
               >
                 <RotateCcw size={14} />
-                <span>Retake Test</span>
+                <span>{isRetryRound ? 'Restart Full Quiz' : 'Retake Test'}</span>
               </button>
               <button
                 type="button"
@@ -672,6 +713,15 @@ export function McqAssessmentExecution() {
       {/* ----------------- TEST HEADER ----------------- */}
       <div className="flex flex-col gap-4 rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm md:flex-row md:items-center md:justify-between">
         <div>
+          {isRetryRound && (
+            <div
+              className="mb-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold text-white shadow-xs"
+              style={{ backgroundColor: 'var(--theme-primary)' }}
+            >
+              <RotateCcw size={12} />
+              <span>Retry Round — Missed Questions</span>
+            </div>
+          )}
           <div className="text-xs uppercase tracking-[0.18em] text-slate-400 font-bold">{quiz.subjectName}</div>
           <div className="mt-1 text-2xl font-bold text-slate-900">{quiz.chapter}</div>
           {quiz.groundingPromptMessage ? (
@@ -743,13 +793,23 @@ export function McqAssessmentExecution() {
             )}
           </button>
         ) : (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            {missedQuestions.length > 0 && (
+              <button
+                type="button"
+                onClick={() => handleRetryMissed(missedQuestions.map((q) => q.id))}
+                className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:opacity-95 transition cursor-pointer"
+                style={{ backgroundColor: 'var(--theme-primary)' }}
+              >
+                <RotateCcw size={14} /> Retry Missed Questions ({missedQuestions.length})
+              </button>
+            )}
             <button
               type="button"
               onClick={handleRetry}
               className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
             >
-              <RotateCcw size={14} /> Retake Test
+              <RotateCcw size={14} /> {isRetryRound ? 'Restart Full Quiz' : 'Retake Test'}
             </button>
             <button
               type="button"
