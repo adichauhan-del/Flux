@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import {
   AlertTriangle,
   ArrowRight,
@@ -13,6 +13,7 @@ import { useNavigate } from 'react-router-dom'
 import { cn } from '../../lib/utils'
 import { api, type RevisionQueueData } from '../../lib/apiClient'
 import { PageHeader, type ToastItem } from '../reusable'
+import { RevisionExportToolbar } from './RevisionExportToolbar'
 
 export function RevisionHubPage({ addToast: _addToast }: { addToast?: (title: string, description: string, type?: ToastItem['type']) => void }) {
   const navigate = useNavigate()
@@ -92,6 +93,55 @@ export function RevisionHubPage({ addToast: _addToast }: { addToast?: (title: st
 
   const currentSheet = FORMULA_SHEETS[activeSubject]
 
+  const exportPayload = useMemo(() => {
+    if (activeTab === 'formulas') {
+      return {
+        topicTitle: currentSheet.title,
+        takeaways: currentSheet.traps,
+        notesMarkdown: currentSheet.formulas
+          .map(
+            (f) =>
+              `### ${f.name} (${f.weight})\n\n\`\`\`\n${f.formula}\n\`\`\`\n\n${f.explanation}`,
+          )
+          .join('\n\n'),
+      }
+    }
+
+    if (activeTab === 'weakness') {
+      return {
+        topicTitle: 'Weak-Topic Blitz',
+        takeaways: queueData.weakConcepts.map(
+          (w) => `${w.subjectName} — ${w.chapterName} (${Math.round(w.masteryScore)}% Mastery)`,
+        ),
+        notesMarkdown:
+          queueData.weakConcepts.length > 0
+            ? queueData.weakConcepts
+                .map(
+                  (w) =>
+                    `### ${w.subjectName}: ${w.chapterName} (${Math.round(w.masteryScore)}% Mastery)\n\n${w.recommendation || 'Focus on fundamental definitions and practice 3-5 numericals to boost accuracy.'}`,
+                )
+                .join('\n\n')
+            : 'No weak topics flagged right now.',
+      }
+    }
+
+    return {
+      topicTitle: 'Daily Spaced Repetition Revision Queue',
+      takeaways: [
+        `${queueData.dueFlashcards.length} spaced repetition ${queueData.dueFlashcards.length === 1 ? 'card' : 'cards'} due for review today.`,
+      ],
+      notesMarkdown:
+        queueData.dueFlashcards.length > 0
+          ? queueData.dueFlashcards
+              .map(
+                (card, idx) =>
+                  `### ${idx + 1}. ${card.subject} (${card.difficulty})\n\n**Q:** ${card.front}\n\n**A:** ${card.back}`,
+              )
+              .join('\n\n')
+          : 'No spaced repetition cards are currently due.',
+    }
+  }, [activeTab, currentSheet, queueData])
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -110,9 +160,9 @@ export function RevisionHubPage({ addToast: _addToast }: { addToast?: (title: st
         }
       />
 
-      {/* Segmented Control */}
-      <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-3">
-        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/10">
+      {/* Segmented Control & Export Toolbar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-white/10 pb-3">
+        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/10">
           <button
             type="button"
             onClick={() => setActiveTab('queue')}
@@ -153,6 +203,13 @@ export function RevisionHubPage({ addToast: _addToast }: { addToast?: (title: st
             <span>Weak-Topic Blitz</span>
           </button>
         </div>
+
+        <RevisionExportToolbar
+          topicTitle={exportPayload.topicTitle}
+          takeaways={exportPayload.takeaways}
+          notesMarkdown={exportPayload.notesMarkdown}
+          className="self-end lg:self-auto shrink-0"
+        />
       </div>
 
       {/* ------------------------------------------------------------------ */}
